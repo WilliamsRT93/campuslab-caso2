@@ -41,7 +41,9 @@ public class KafkaConsumerConfig {
         DefaultErrorHandler handler = new DefaultErrorHandler(recoverer,
                 new FixedBackOff(props.esperaReintentoMs(), props.maxReintentos()));
 
+        // Los errores de parseo/validacion del payload son NO recuperables: directo a la DLT, sin reintentar.
         handler.addNotRetryableExceptions(IllegalArgumentException.class);
+        // ErrorRecuperableException (ej. fallo transitorio de BD) SI se reintenta.
         handler.addRetryableExceptions(ErrorRecuperableException.class);
 
         handler.setRetryListeners((record, ex, deliveryAttempt) ->

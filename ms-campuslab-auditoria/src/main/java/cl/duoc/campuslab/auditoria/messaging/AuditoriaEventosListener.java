@@ -36,6 +36,7 @@ public class AuditoriaEventosListener {
         log.info("📝 Auditoria registrada -> accion={} producto #{}", evento.accion(), evento.productoId());
     }
 
+    /** Payload mal formado = error NO recuperable: no tiene sentido reintentar, va directo a la DLT. */
     private AuditoriaEventoDto parsear(String payload) {
         try {
             return objectMapper.readValue(payload, AuditoriaEventoDto.class);
@@ -44,6 +45,7 @@ public class AuditoriaEventosListener {
         }
     }
 
+    /** Un fallo de BD es transitorio: se reintenta (backoff fijo) antes de ir a la DLT. */
     private void guardar(AuditoriaEventoDto evento) {
         try {
             repository.save(new EventoAuditoria(evento.accion(), evento.productoId(), evento.nombre(),
