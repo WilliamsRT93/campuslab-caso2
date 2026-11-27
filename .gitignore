@@ -18,6 +18,9 @@ dist/
 *.iml
 .DS_Store
 *.log
+
+# Bitácora interna de trabajo (nunca se versiona)
+bitacora.md
 evidencia/postman/reporte-postman.html
 evidencia/postman/reporte-postman.json
 

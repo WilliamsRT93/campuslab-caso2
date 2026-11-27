@@ -80,6 +80,7 @@ services:
         VITE_COGNITO_REDIRECT_URI: ${VITE_COGNITO_REDIRECT_URI}
         VITE_COGNITO_IDP: ${VITE_COGNITO_IDP}
         VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+        VITE_KAFKA_UI_URL: ${VITE_KAFKA_UI_URL}
     container_name: campuslab-frontend
     ports:
       - "8090:80"
