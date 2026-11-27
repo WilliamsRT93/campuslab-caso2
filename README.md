@@ -1,10 +1,10 @@
-# CampusLab — Caso 2 · Desarrollo Cloud Native I (DSY1107) · EP3 + EP5
+# CampusLab — Caso 2 · Desarrollo Cloud Native I (DSY1107)
 
 Plataforma de **reserva de laboratorios y equipos académicos**, construida con **microservicios Spring Boot**,
 un **BFF** con Spring Security detrás de **AWS API Gateway**, un **frontend React** e identidad con
-**Amazon Cognito** (federado a Microsoft Entra ID). En la **EP3** se agregó **mensajería asíncrona con
+**Amazon Cognito** (federado a Microsoft Entra ID). Se agregó **mensajería asíncrona con
 RabbitMQ** (cluster de 2 nodos, 5 colas con sus colas muertas), base de datos **RDS PostgreSQL** y las rutas del
-API Gateway gestionadas con **CloudFormation**. En la **EP5** se agregó **streaming con Apache Kafka**
+API Gateway gestionadas con **CloudFormation**. También se agregó **streaming con Apache Kafka**
 (Zookeeper + 2 brokers) para analítica y auditoría de negocio en tiempo real, **sin reemplazar RabbitMQ**: ambos
 sistemas de mensajería conviven, cada uno con su propio caso de uso.
 
@@ -41,7 +41,7 @@ ms-campuslab-notify: notificaciones, documentos, auditoría,       ms-campuslab-
                                                                    kafka-ui: panel visual de brokers/tópicos (:8089)
 ```
 
-**Regla de diseño (EP5):** el productor y el consumidor de un mismo flujo **nunca** son el mismo microservicio.
+**Regla de diseño:** el productor y el consumidor de un mismo flujo **nunca** son el mismo microservicio.
 `bookings` y `catalog` son productores puros hacia ambos brokers; `notify` es el único consumidor de RabbitMQ;
 `reporteria` y `auditoria` son consumidores Kafka independientes, cada uno con su propio tópico, su propio
 `.dlt` y su propio consumer group — ninguno publica lo que consume.
@@ -61,7 +61,7 @@ ms-campuslab-notify: notificaciones, documentos, auditoría,       ms-campuslab-
   producto publica 1 evento de auditoría y eventos al exchange topic).
 - **Consumidor único: `ms-campuslab-notify`.** Las 5 colas se consumen desde este microservicio (`NotificacionListener`,
   `DocumentoListener`, `AuditoriaListener`, `EventosReservasListener`, `EventosCatalogoListener`) — ni `bookings` ni
-  `catalog` consumen sus propias colas (regla de diseño EP3/EP5: productor ≠ consumidor).
+  `catalog` consumen sus propias colas (regla de diseño: productor ≠ consumidor).
   `@RabbitListener` con **ACK/NACK manual** (`prefetch: 1`) y manejo de errores consolidado (`ManejadorErroresListener`):
   **no recuperable** (mensaje inválido, p. ej. el texto `FORZAR_FALLO` o un payload vacío) → NACK sin reencolar y RabbitMQ lo envía a su DLQ;
   **recuperable** (transitorio, p. ej. `FALLO_TRANSITORIO`, `TransientDataAccessException` o un timeout) → se reintenta hasta `max-reintentos` (3) republicando
@@ -75,7 +75,7 @@ ms-campuslab-notify: notificaciones, documentos, auditoría,       ms-campuslab-
 
 ---
 
-## Mensajería Kafka (EP5)
+## Mensajería Kafka
 
 Streaming de eventos de negocio para **analítica (ventas) y auditoría en tiempo real**, sobre un clúster
 **Zookeeper + 2 brokers** (`confluentinc/cp-kafka`) en una EC2 exclusiva, separado de RabbitMQ: ambos sistemas
@@ -112,7 +112,7 @@ conviven, cada uno con su caso de uso (RabbitMQ = tareas/colas de trabajo; Kafka
   auditoría, válido o malformado) y **generador de carga** (`POST /api/kafka/prueba/carga`: N mensajes en burst,
   mezcla válido/malformado/mixto) para forzar y observar consumer lag real.
 - **Kafka-UI (puerto 8089, `docker-compose` separado):** panel visual de brokers, tópicos, particiones y consumer
-  groups — rúbrica EP5 exige 3 `docker-compose` distintos: clúster RabbitMQ, clúster Kafka y Kafka-UI.
+  groups — se usan 3 `docker-compose` distintos: clúster RabbitMQ, clúster Kafka y Kafka-UI.
 
 ---
 
@@ -123,10 +123,10 @@ conviven, cada uno con su caso de uso (RabbitMQ = tareas/colas de trabajo; Kafka
 | **Frontend en AWS** | https://54.152.97.78 (certificado autofirmado: aceptar la advertencia) | botón **"Entrar con usuario y contraseña"** |
 | **Swagger** (administrador de RabbitMQ) | http://184.192.138.186:8083/swagger-ui.html | botón **"Obtener token"** (ya trae el usuario Admin) |
 | **Panel nativo de RabbitMQ** | http://184.192.138.186:15672 | `admin` / `admin123` |
-| **Swagger** (administrador de Kafka, EP5) | http://54.198.193.63:8084/swagger-ui/index.html | botón **"Obtener token"** |
-| **Panel de ventas** (reportería, EP5) | http://54.198.193.63:8085/api/reporteria/ventas | JWT de Cognito |
-| **Registro de auditoría** (EP5) | http://54.198.193.63:8087/api/reporteria/auditoria | JWT de Cognito |
-| **Kafka-UI** (panel de brokers/tópicos, EP5) | http://54.198.193.63:8089 | sin autenticación (`AUTH_TYPE: DISABLED`) |
+| **Swagger** (administrador de Kafka) | http://54.198.193.63:8084/swagger-ui/index.html | botón **"Obtener token"** |
+| **Panel de ventas** (reportería) | http://54.198.193.63:8085/api/reporteria/ventas | JWT de Cognito |
+| **Registro de auditoría** | http://54.198.193.63:8087/api/reporteria/auditoria | JWT de Cognito |
+| **Kafka-UI** (panel de brokers/tópicos) | http://54.198.193.63:8089 | sin autenticación (`AUTH_TYPE: DISABLED`) |
 | **API Gateway** | https://df5s3tasua.execute-api.us-east-1.amazonaws.com | JWT de Cognito |
 
 **Usuarios de demostración** (existen en Amazon Cognito, sin segundo factor; solo para este entorno académico):
@@ -140,7 +140,7 @@ conviven, cada uno con su caso de uso (RabbitMQ = tareas/colas de trabajo; Kafka
 - **Swagger:** el botón *Obtener token* hace login contra Cognito, captura el JWT y lo aplica a todas las consultas
   (*Try it out → Execute*); además hay botones de **consulta rápida** del estado de cada cola con un clic. La API del
   administrador valida el JWT y exige el rol Admin (sin token responde 401; con el usuario `cliente`, 403).
-- **Exchange topic y validadores:** además del exchange `direct`, `campuslab.eventos` (topic) enruta por patrón: `reserva.#` → `cola-eventos-reservas` y `catalogo.#` → `cola-eventos-catalogo`, cada una con su listener, DLX, TTL y cola muerta. El administrador expone validadores visibles en Swagger (etiqueta *Validacion*): `GET /api/rabbitmq/validacion/rutas` (las 14 rutas exigen JWT y las no declaradas devuelven 404, es decir, no hay ruta proxy), `GET /api/rabbitmq/validacion/colas` (listener activo, binding, DLX, TTL y cola muerta) y `POST /api/rabbitmq/validacion/colas/prueba` (publica un mensaje a cada cola y verifica que su listener lo consume sin enviarlo a la DLQ). Desde la consola: `./scripts/validar-ep3.sh [rutas|colas|prueba|todo]` y `./scripts/probar-topic.sh`.
+- **Exchange topic y validadores:** además del exchange `direct`, `campuslab.eventos` (topic) enruta por patrón: `reserva.#` → `cola-eventos-reservas` y `catalogo.#` → `cola-eventos-catalogo`, cada una con su listener, DLX, TTL y cola muerta. El administrador expone validadores visibles en Swagger (etiqueta *Validacion*): `GET /api/rabbitmq/validacion/rutas` (las 14 rutas exigen JWT y las no declaradas devuelven 404, es decir, no hay ruta proxy), `GET /api/rabbitmq/validacion/colas` (listener activo, binding, DLX, TTL y cola muerta) y `POST /api/rabbitmq/validacion/colas/prueba` (publica un mensaje a cada cola y verifica que su listener lo consume sin enviarlo a la DLQ). Desde la consola: `./scripts/validar-mensajeria.sh [rutas|colas|prueba|todo]` y `./scripts/probar-topic.sh`.
 - **API del administrador (códigos de respuesta):** valida el cuerpo con Bean Validation (nombres de 3 a 100 caracteres, sin espacios ni símbolos y sin el prefijo
   reservado `amq.`) y responde `{status, error, message, errores}`: **400** validación o nombre reservado, **404** cola o exchange inexistente (al consultar, borrar, purgar o crear
   un binding), **409** al crear una cola o exchange que ya existe. `POST /api/rabbitmq/queues` acepta `conDeadLetter: true` para crear también su cola muerta `<nombre>-dlq`
@@ -216,7 +216,7 @@ cd frontend-campuslab && cp .env.example .env && npm install && npm run dev     
 |---|---|
 | **EC2 `campuslab-ec2`** (IP elástica `54.152.97.78`) | BFF `:8080`, catalog, bookings, notify y frontend (nginx con HTTPS) en Docker |
 | **EC2 `campuslab-rabbitmq`** (IP elástica `184.192.138.186`) | Cluster RabbitMQ en Docker (`restart: unless-stopped`) y el administrador (`systemd`, `:8083`) |
-| **EC2 `campuslab-kafka`** (IP elástica `54.198.193.63`, EP5) | Cluster Kafka (Zookeeper + 2 brokers), Kafka-UI (`:8089`), kafka-admin (`:8084`), reportería (`:8085`) y auditoría (`:8087`) en Docker |
+| **EC2 `campuslab-kafka`** (IP elástica `54.198.193.63`) | Cluster Kafka (Zookeeper + 2 brokers), Kafka-UI (`:8089`), kafka-admin (`:8084`), reportería (`:8085`) y auditoría (`:8087`) en Docker |
 | **RDS PostgreSQL** | bases `campuslab_bookings` y `campuslab_catalog` (visualizables con DBeaver) |
 | **API Gateway + Cognito** | HTTP API con JWT Authorizer; User Pool federado con Microsoft Entra ID |
 | **CloudFormation** | stacks `campuslab-ec2-infraestructura` (EC2 + IP elástica, `DeletionPolicy: Retain`) y `campuslab-api-gateway` (rutas, integraciones, autorizador y CORS) |
@@ -265,10 +265,10 @@ la raíz del repositorio con **dos terminales**:
 ./scripts/probar-topic.sh
 
 # Validación de rutas (sin proxy), colas RabbitMQ (listener/binding/DLX/TTL/DLQ) y prueba de consumo real
-./scripts/validar-ep3.sh todo
+./scripts/validar-mensajeria.sh todo
 ```
 
-**Kafka (EP5):** desde Swagger del administrador (`:8084`) o por el API Gateway, con un token de Admin:
+**Kafka:** desde Swagger del administrador (`:8084`) o por el API Gateway, con un token de Admin:
 
 ```bash
 # Crear un tópico de negocio (particiones, factor de replicación, retención y cleanup policy)
@@ -290,7 +290,7 @@ curl "$API/api/kafka/consumer-groups" -H "Authorization: Bearer $TOKEN"   # lagT
 | `ms-campuslab-rabbitmq-admin/monitor-colas.sh` | Muestra con colores e iconos cada **📥 carga**, cada **✅ ACK** y cada **💀 mensaje en cola muerta** (con su contenido) |
 | `scripts/crud-consola.sh` | Login en Cognito y prueba de todas las rutas: CRUD de catálogo y reservas, 401, 403 y 400 |
 | `scripts/probar-topic.sh` | Publica en el exchange topic con distintas routing keys y muestra a qué cola(s) enruta el broker |
-| `scripts/validar-ep3.sh [rutas\|colas\|prueba\|todo]` | Valida que el API Gateway no tiene rutas proxy, y que cada cola RabbitMQ tiene listener, binding, DLX, TTL y DLQ (con prueba real de consumo) |
+| `scripts/validar-mensajeria.sh [rutas\|colas\|prueba\|todo]` | Valida que el API Gateway no tiene rutas proxy, y que cada cola RabbitMQ tiene listener, binding, DLX, TTL y DLQ (con prueba real de consumo) |
 | `scripts/listener-ssh.sh colas\|logs\|estado` | Lo mismo **por SSH** en las EC2: monitor dentro del servidor, logs en vivo de los microservicios (productor, consumidor, ACK y DLQ) y foto del estado (requiere las claves `.pem` del equipo) |
 | `scripts/compilar-todo.sh` | `mvn clean package` de los microservicios |
 
@@ -308,16 +308,16 @@ campuslab-caso2/
 ├── ms-campuslab-bookings/         Reservas (CRUD, validación); SOLO publica (RabbitMQ y Kafka)
 ├── ms-campuslab-notify/           Único consumidor RabbitMQ: notificaciones, documentos, auditoría y eventos
 ├── ms-campuslab-rabbitmq-admin/   Topología RabbitMQ (REST + Swagger con JWT) y monitor-colas.sh
-├── ms-campuslab-kafka-admin/      Administrador de Kafka (REST + Swagger): tópicos, config, consumer groups, pruebas/carga (EP5)
-├── ms-campuslab-reporteria/       Consumidor Kafka de `campuslab.ventas` (panel de ventas en tiempo real, EP5)
-├── ms-campuslab-auditoria/        Consumidor Kafka de `campuslab.auditoria` (registro de auditoría, EP5)
-├── scripts/                       crud-consola.sh, probar-topic.sh, validar-ep3.sh, listener-ssh.sh, compilar-todo.sh
+├── ms-campuslab-kafka-admin/      Administrador de Kafka (REST + Swagger): tópicos, config, consumer groups, pruebas/carga
+├── ms-campuslab-reporteria/       Consumidor Kafka de `campuslab.ventas` (panel de ventas en tiempo real)
+├── ms-campuslab-auditoria/        Consumidor Kafka de `campuslab.auditoria` (registro de auditoría)
+├── scripts/                       crud-consola.sh, probar-topic.sh, validar-mensajeria.sh, listener-ssh.sh, compilar-todo.sh
 ├── infra/
 │   ├── cloudformation/            EC2 + IP elástica, y rutas del API Gateway (CloudFormation)
 │   ├── rabbitmq-cluster/          Cluster de 2 nodos (docker compose) y servicio systemd del administrador
-│   ├── kafka-cluster/             Zookeeper + 2 brokers Kafka (docker compose, EP5)
-│   ├── kafka-apps/                kafka-admin, reportería y auditoría (docker compose, EP5)
-│   ├── kafka-ui/                  Panel visual de Kafka (docker compose separado, EP5)
+│   ├── kafka-cluster/             Zookeeper + 2 brokers Kafka (docker compose)
+│   ├── kafka-apps/                kafka-admin, reportería y auditoría (docker compose)
+│   ├── kafka-ui/                  Panel visual de Kafka (docker compose separado)
 │   ├── apps/                      docker-compose de los microservicios y el frontend para la EC2
 │   ├── cognito/  apigateway/      Scripts de Cognito/Entra y del API Gateway (versión inicial, CLI)
 ├── postman/                       Colección de pruebas (200 / 400 / 401 / 403)
@@ -327,7 +327,7 @@ campuslab-caso2/
 ## Tecnologías
 
 Java 17 · Spring Boot 3.5 (Web, Data JPA, AMQP, Kafka, Security OAuth2 Resource Server, Validation, Actuator) ·
-springdoc-openapi (Swagger) · RabbitMQ 3.12 (cluster) · Apache Kafka 7.6 + Zookeeper (cluster, EP5) · Kafka-UI (EP5) ·
+springdoc-openapi (Swagger) · RabbitMQ 3.12 (cluster) · Apache Kafka 7.6 + Zookeeper (cluster) · Kafka-UI ·
 PostgreSQL (RDS) / H2 · React + Vite + TypeScript · Amazon Cognito · Microsoft Entra ID · AWS API Gateway ·
 CloudFormation · EC2 · Docker Compose · nginx.
 

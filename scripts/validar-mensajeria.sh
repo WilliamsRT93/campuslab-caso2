@@ -1,10 +1,10 @@
 #!/bin/bash
 # =============================================================================
-# validar-ep3.sh — Valida desde la consola (bash + curl, sin python) lo mismo que Swagger:
+# validar-mensajeria.sh — Valida desde la consola (bash + curl, sin python) lo mismo que Swagger:
 #   1) rutas del API Gateway: JWT obligatorio y NINGUNA ruta proxy (las no declaradas dan 404)
 #   2) colas: listener activo, binding, DLX, TTL y cola muerta (y opcionalmente la prueba extremo a extremo)
 #
-# Uso:  ./validar-ep3.sh [rutas|colas|prueba|todo]      (por defecto: todo)
+# Uso:  ./validar-mensajeria.sh [rutas|colas|prueba|todo]      (por defecto: todo)
 # Variables (con valores por defecto): USUARIO=admin  CLAVE=Admin123!  HOST_ADMIN=54.208.235.239
 #   COGNITO_CLIENT_ID=6r3af8ucc96okla0ujph9pru4a  REGION=us-east-1
 # =============================================================================
