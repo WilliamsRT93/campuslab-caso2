@@ -43,16 +43,23 @@ public class KafkaAdminController {
     }
 
     @Operation(summary = "Crear un topico nuevo",
-            description = "PASO A PASO: 1) click 'Try it out'. 2) elegir un ejemplo del desplegable 'Examples' "
-                    + "(abajo, encima del cuadro de texto). 3) si se eligio el ejemplo 'Topico nuevo' cambiar "
-                    + "SOLO el valor de \"nombre\" por el que se quiera usar (el resto puede quedar igual). "
-                    + "4) click 'Execute'. Campos obligatorios: nombre, particiones y factorReplicacion -- "
-                    + "retencionMs y cleanupPolicy son opcionales (si se omiten, el topico hereda la config por "
-                    + "defecto del broker). Para ESTE proyecto, usar 3 particiones y factorReplicacion=2 (hay 2 "
-                    + "brokers Kafka levantados) a menos que se necesite probar otro escenario a proposito. "
-                    + "Respuestas: 201 creado, 409 el nombre ya existe (los ejemplos de ventas/auditoria YA "
-                    + "existen a proposito, para mostrar ese caso), 400 nombre invalido o particiones/factorReplicacion "
-                    + "fuera de rango.")
+            description = "### Como llenarlo (paso a paso)\n"
+                    + "1. Click **Try it out**.\n"
+                    + "2. En el desplegable **Examples** (arriba del cuadro de texto) elegir **\"1. Topico nuevo\"**.\n"
+                    + "3. En el cuadro de texto, cambiar SOLO el valor de `nombre` por el que se quiera usar "
+                    + "(dejar `particiones` y `factorReplicacion` como estan).\n"
+                    + "4. Click **Execute**.\n\n"
+                    + "### Campos\n"
+                    + "- `nombre` **(obligatorio)** -- letras, numeros, puntos y guiones.\n"
+                    + "- `particiones` **(obligatorio)** -- usar `3` en este proyecto.\n"
+                    + "- `factorReplicacion` **(obligatorio)** -- usar `2` en este proyecto (hay 2 brokers Kafka).\n"
+                    + "- `retencionMs` y `cleanupPolicy` *(opcionales)* -- si se omiten, el topico hereda la "
+                    + "configuracion por defecto del broker.\n\n"
+                    + "### Respuestas\n"
+                    + "- **201** creado.\n"
+                    + "- **409** el nombre ya existe -- los ejemplos 2 y 3 (ventas/auditoria) son A PROPOSITO "
+                    + "para mostrar este caso, no son un error.\n"
+                    + "- **400** nombre invalido o particiones/factorReplicacion fuera de rango.")
     @PostMapping("/topics")
     public ResponseEntity<String> crearTopico(
             @Valid @org.springframework.web.bind.annotation.RequestBody
