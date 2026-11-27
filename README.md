@@ -250,7 +250,7 @@ Otros archivos de despliegue: `infra/apps/compose.yml` (microservicios + fronten
 
 ## 4. Validar que las cargas llegan a las colas
 
-Los scripts usan **solo bash y curl** (incluidos en Git Bash de Windows): sin Python, sin AWS CLI. Se ejecutan desde
+Los scripts usan **solo bash y curl** (incluidos en Git Bash de Windows). Se ejecutan desde
 la raíz del repositorio con **dos terminales**:
 
 ```bash
@@ -319,7 +319,7 @@ campuslab-caso2/
 │   ├── kafka-apps/                kafka-admin, reportería y auditoría (docker compose)
 │   ├── kafka-ui/                  Panel visual de Kafka (docker compose separado)
 │   ├── apps/                      docker-compose de los microservicios y el frontend para la EC2
-│   ├── cognito/  apigateway/      Scripts de Cognito/Entra y del API Gateway (versión inicial, CLI)
+│   ├── cognito/  apigateway/      Scripts de Cognito/Entra y del API Gateway (versión inicial)
 ├── postman/                       Colección de pruebas (200 / 400 / 401 / 403)
 └── docs/                          Arquitectura, despliegue y demostración
 ```

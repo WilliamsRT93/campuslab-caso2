@@ -15,7 +15,7 @@
 #   KEY_APPS    clave .pem de la EC2 de las apps   (~/.ssh/campuslab_persistente)
 #   HOST_RABBIT IP de la EC2 de RabbitMQ           (54.208.235.239)
 #   HOST_APPS   IP de la EC2 de las apps           (100.60.125.97)
-# Requiere solo bash y ssh (ambos vienen con Git Bash en Windows). Sin python.
+# Requiere solo bash y ssh (ambos vienen con Git Bash en Windows).
 # =============================================================================
 set -u
 

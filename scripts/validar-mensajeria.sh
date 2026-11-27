@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# validar-mensajeria.sh — Valida desde la consola (bash + curl, sin python) lo mismo que Swagger:
+# validar-mensajeria.sh — Valida desde la consola (bash + curl) lo mismo que Swagger:
 #   1) rutas del API Gateway: JWT obligatorio y NINGUNA ruta proxy (las no declaradas dan 404)
 #   2) colas: listener activo, binding, DLX, TTL y cola muerta (y opcionalmente la prueba extremo a extremo)
 #

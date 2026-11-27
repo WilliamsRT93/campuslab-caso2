@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# probar-topic.sh — Prueba del exchange TOPIC (bash + curl, sin python)
+# probar-topic.sh — Prueba del exchange TOPIC (bash + curl)
 #
 # Publica por el API Gateway (POST /api/rabbitmq/publicar) en el exchange topic "campuslab.eventos" con tres
 # routing keys y muestra a que cola(s) las enruto el broker segun el patron del binding:

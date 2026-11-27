@@ -12,7 +12,7 @@
 # Uso:  ./crud-consola.sh [--dlq]
 #         --dlq  ademas fuerza un mensaje a cada cola muerta (payload FORZAR_FALLO)
 # Variables opcionales: API, CLIENT_ID, ADMIN_USER, ADMIN_PASS, CLIENTE_USER, CLIENTE_PASS
-# Requiere solo bash y curl (viene con Git Bash en Windows). Sin python, sin AWS CLI.
+# Requiere solo bash y curl (viene con Git Bash en Windows).
 # =============================================================================
 set -u
 
