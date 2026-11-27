@@ -43,28 +43,31 @@ public class KafkaAdminController {
     }
 
     @Operation(summary = "Crear un topico nuevo",
-            description = "Declara el topico directamente en el cluster (via AdminClient, sin pasar por un broker "
-                    + "de por medio). Campos obligatorios: nombre, particiones y factorReplicacion -- retencionMs y "
-                    + "cleanupPolicy son opcionales (si se omiten, el topico hereda la config por defecto del "
-                    + "broker). Para ESTE proyecto, usar 3 particiones y factorReplicacion=2 (hay 2 brokers Kafka "
-                    + "levantados) a menos que se necesite probar otro escenario a proposito. Si el topico ya "
-                    + "existe, responde 409; si el nombre no es valido o particiones/factorReplicacion estan fuera "
-                    + "de rango, responde 400.")
+            description = "PASO A PASO: 1) click 'Try it out'. 2) elegir un ejemplo del desplegable 'Examples' "
+                    + "(abajo, encima del cuadro de texto). 3) si se eligio el ejemplo 'Topico nuevo' cambiar "
+                    + "SOLO el valor de \"nombre\" por el que se quiera usar (el resto puede quedar igual). "
+                    + "4) click 'Execute'. Campos obligatorios: nombre, particiones y factorReplicacion -- "
+                    + "retencionMs y cleanupPolicy son opcionales (si se omiten, el topico hereda la config por "
+                    + "defecto del broker). Para ESTE proyecto, usar 3 particiones y factorReplicacion=2 (hay 2 "
+                    + "brokers Kafka levantados) a menos que se necesite probar otro escenario a proposito. "
+                    + "Respuestas: 201 creado, 409 el nombre ya existe (los ejemplos de ventas/auditoria YA "
+                    + "existen a proposito, para mostrar ese caso), 400 nombre invalido o particiones/factorReplicacion "
+                    + "fuera de rango.")
     @PostMapping("/topics")
     public ResponseEntity<String> crearTopico(
             @Valid @org.springframework.web.bind.annotation.RequestBody
             @RequestBody(content = @Content(examples = {
-                    @ExampleObject(name = "Topico de ventas (el que usa este proyecto)",
+                    @ExampleObject(name = "1. Topico nuevo (recomendado: cambiar el nombre y Execute)",
+                            summary = "Minimo necesario -- usar este para crear un topico de verdad en la demo",
+                            value = "{\"nombre\": \"campuslab.mi-topico\", \"particiones\": 3, \"factorReplicacion\": 2}"),
+                    @ExampleObject(name = "2. Topico de ventas (YA EXISTE -- a proposito, para ver el 409)",
                             summary = "Mismos valores que usa ms-campuslab-reporteria para consumir",
                             value = "{\"nombre\": \"campuslab.ventas\", \"particiones\": 3, \"factorReplicacion\": 2, "
                                     + "\"retencionMs\": 604800000, \"cleanupPolicy\": \"delete\"}"),
-                    @ExampleObject(name = "Topico de auditoria (el que usa este proyecto)",
+                    @ExampleObject(name = "3. Topico de auditoria (YA EXISTE -- a proposito, para ver el 409)",
                             summary = "Mismos valores que usa ms-campuslab-auditoria para consumir",
                             value = "{\"nombre\": \"campuslab.auditoria\", \"particiones\": 3, \"factorReplicacion\": 2, "
-                                    + "\"retencionMs\": 604800000, \"cleanupPolicy\": \"delete\"}"),
-                    @ExampleObject(name = "Topico nuevo de prueba (minimo necesario)",
-                            summary = "Sin retencionMs ni cleanupPolicy: el topico hereda la config por defecto del broker",
-                            value = "{\"nombre\": \"campuslab.prueba\", \"particiones\": 1, \"factorReplicacion\": 1}")
+                                    + "\"retencionMs\": 604800000, \"cleanupPolicy\": \"delete\"}")
             }))
             CrearTopicoRequest request) {
         kafkaAdminService.crearTopico(request);
