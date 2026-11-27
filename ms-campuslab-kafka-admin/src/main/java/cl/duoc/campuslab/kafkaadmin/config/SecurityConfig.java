@@ -42,7 +42,7 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
+                        .requestMatchers("/swagger-ui.html", "/swagger.html", "/swagger-ui/**", "/v3/api-docs/**",
                                 "/actuator/health", "/error").permitAll()
                         .requestMatchers("/api/kafka/**").hasRole("ADMIN")
                         .anyRequest().denyAll())
