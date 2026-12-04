@@ -17,11 +17,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Topologia completa de mensajeria: 1 exchange principal + 1 DLX, 3 colas de negocio
- * (notificaciones, documentos, auditoria) cada una con su DLQ, y sus bindings.
+ * Topologia completa de mensajeria del caso CampusLab: 1 exchange direct (cmd.direct) + 1
+ * exchange topic (cmd.topic) + 1 DLX (cmd.dead.dlx), y 3 colas de negocio -- q.cmd.email
+ * (avisar al estudiante), q.cmd.prep (ticket de preparacion para el tecnico) y q.cmd.voucher
+ * (comprobante de reserva aprobada/devuelta) -- cada una con su propia DLQ y bindings a AMBOS
+ * exchanges (direct por routing key exacta, topic por patron).
  *
  * Esta clase SOLO declara infraestructura de mensajeria -- no contiene logica de negocio
- * (rubrica EP3, indicador "el codigo no mezcla logica de negocio con configuracion de mensajeria").
+ * (el codigo no mezcla logica de negocio con configuracion de mensajeria).
  */
 @Configuration
 public class RabbitMQTopologyConfig {
@@ -53,161 +56,113 @@ public class RabbitMQTopologyConfig {
     }
 
     @Bean
-    public DirectExchange mainExchange() {
+    public DirectExchange cmdDirectExchange() {
         return new DirectExchange(props.exchange(), true, false);
     }
 
     @Bean
-    public DirectExchange deadLetterExchange() {
+    public TopicExchange cmdTopicExchange() {
+        return new TopicExchange(props.topicExchange(), true, false);
+    }
+
+    @Bean
+    public DirectExchange cmdDeadLetterExchange() {
         return new DirectExchange(props.dlx(), true, false);
     }
 
-    // --- Cola 1: notificaciones ---
+    // --- q.cmd.email ---
 
     @Bean
-    public Queue notificacionesQueue() {
-        return buildQueueWithDlq("notificaciones");
+    public Queue emailQueue() {
+        return buildQueueWithDlq("email");
     }
 
     @Bean
-    public Queue notificacionesDlq() {
-        return QueueBuilder.durable(props.dlqNameFor("notificaciones")).build();
+    public Queue emailDlq() {
+        return QueueBuilder.durable(props.dlqNameFor("email")).build();
     }
 
     @Bean
-    public Binding notificacionesBinding() {
-        return BindingBuilder.bind(notificacionesQueue()).to(mainExchange())
-                .with(props.routingKeys().get("notificaciones"));
+    public Binding emailDirectBinding() {
+        return BindingBuilder.bind(emailQueue()).to(cmdDirectExchange()).with(props.routingKeys().get("email"));
     }
 
     @Bean
-    public Binding notificacionesDlqBinding() {
-        return BindingBuilder.bind(notificacionesDlq()).to(deadLetterExchange())
-                .with(props.routingKeys().get("notificaciones"));
-    }
-
-    // --- Cola 2: documentos ---
-
-    @Bean
-    public Queue documentosQueue() {
-        return buildQueueWithDlq("documentos");
+    public Binding emailTopicBinding() {
+        return BindingBuilder.bind(emailQueue()).to(cmdTopicExchange()).with(props.topicPatterns().get("email"));
     }
 
     @Bean
-    public Queue documentosDlq() {
-        return QueueBuilder.durable(props.dlqNameFor("documentos")).build();
+    public Binding emailDlqBinding() {
+        return BindingBuilder.bind(emailDlq()).to(cmdDeadLetterExchange()).with(props.queues().get("email"));
+    }
+
+    // --- q.cmd.prep ---
+
+    @Bean
+    public Queue prepQueue() {
+        return buildQueueWithDlq("prep");
     }
 
     @Bean
-    public Binding documentosBinding() {
-        return BindingBuilder.bind(documentosQueue()).to(mainExchange())
-                .with(props.routingKeys().get("documentos"));
+    public Queue prepDlq() {
+        return QueueBuilder.durable(props.dlqNameFor("prep")).build();
     }
 
     @Bean
-    public Binding documentosDlqBinding() {
-        return BindingBuilder.bind(documentosDlq()).to(deadLetterExchange())
-                .with(props.routingKeys().get("documentos"));
-    }
-
-    // --- Cola 3: auditoria ---
-
-    @Bean
-    public Queue auditoriaQueue() {
-        return buildQueueWithDlq("auditoria");
+    public Binding prepDirectBinding() {
+        return BindingBuilder.bind(prepQueue()).to(cmdDirectExchange()).with(props.routingKeys().get("prep"));
     }
 
     @Bean
-    public Queue auditoriaDlq() {
-        return QueueBuilder.durable(props.dlqNameFor("auditoria")).build();
+    public Binding prepTopicBinding() {
+        return BindingBuilder.bind(prepQueue()).to(cmdTopicExchange()).with(props.topicPatterns().get("prep"));
     }
 
     @Bean
-    public Binding auditoriaBinding() {
-        return BindingBuilder.bind(auditoriaQueue()).to(mainExchange())
-                .with(props.routingKeys().get("auditoria"));
+    public Binding prepDlqBinding() {
+        return BindingBuilder.bind(prepDlq()).to(cmdDeadLetterExchange()).with(props.queues().get("prep"));
+    }
+
+    // --- q.cmd.voucher ---
+
+    @Bean
+    public Queue voucherQueue() {
+        return buildQueueWithDlq("voucher");
     }
 
     @Bean
-    public Binding auditoriaDlqBinding() {
-        return BindingBuilder.bind(auditoriaDlq()).to(deadLetterExchange())
-                .with(props.routingKeys().get("auditoria"));
-    }
-
-    // --- Exchange TOPIC: eventos enrutados por patron (reserva.# y catalogo.#) ---
-
-    @Bean
-    public TopicExchange eventosExchange() {
-        return new TopicExchange(props.topic().exchange(), true, false);
+    public Queue voucherDlq() {
+        return QueueBuilder.durable(props.dlqNameFor("voucher")).build();
     }
 
     @Bean
-    public Queue eventosReservasQueue() {
-        return buildTopicQueueWithDlq("reservas");
+    public Binding voucherDirectBinding() {
+        return BindingBuilder.bind(voucherQueue()).to(cmdDirectExchange()).with(props.routingKeys().get("voucher"));
     }
 
     @Bean
-    public Queue eventosReservasDlq() {
-        return QueueBuilder.durable(props.topic().queues().get("reservas") + props.dlqSuffix()).build();
+    public Binding voucherTopicBinding() {
+        return BindingBuilder.bind(voucherQueue()).to(cmdTopicExchange()).with(props.topicPatterns().get("voucher"));
     }
 
     @Bean
-    public Binding eventosReservasBinding() {
-        return BindingBuilder.bind(eventosReservasQueue()).to(eventosExchange())
-                .with(props.topic().patterns().get("reservas"));
-    }
-
-    @Bean
-    public Binding eventosReservasDlqBinding() {
-        return BindingBuilder.bind(eventosReservasDlq()).to(deadLetterExchange())
-                .with(props.topic().queues().get("reservas"));
-    }
-
-    @Bean
-    public Queue eventosCatalogoQueue() {
-        return buildTopicQueueWithDlq("catalogo");
-    }
-
-    @Bean
-    public Queue eventosCatalogoDlq() {
-        return QueueBuilder.durable(props.topic().queues().get("catalogo") + props.dlqSuffix()).build();
-    }
-
-    @Bean
-    public Binding eventosCatalogoBinding() {
-        return BindingBuilder.bind(eventosCatalogoQueue()).to(eventosExchange())
-                .with(props.topic().patterns().get("catalogo"));
-    }
-
-    @Bean
-    public Binding eventosCatalogoDlqBinding() {
-        return BindingBuilder.bind(eventosCatalogoDlq()).to(deadLetterExchange())
-                .with(props.topic().queues().get("catalogo"));
+    public Binding voucherDlqBinding() {
+        return BindingBuilder.bind(voucherDlq()).to(cmdDeadLetterExchange()).with(props.queues().get("voucher"));
     }
 
     /**
-     * Cola del exchange topic con dead-lettering. El patron del binding (reserva.#) no sirve como routing key del
-     * DLX (que es direct), por eso los mensajes muertos viajan con el NOMBRE de la cola como routing key.
+     * Cola de negocio durable con argumentos de dead-lettering apuntando al DLX, usando el
+     * NOMBRE de la cola como routing key de la DLQ (patron 1 cola -> 1 DLQ; funciona igual para
+     * mensajes muertos llegados por el binding direct o por el binding topic). Los mensajes que
+     * esperan mas de messageTtlMs sin ser consumidos expiran y viajan a la DLQ (reason=expired).
      */
-    private Queue buildTopicQueueWithDlq(String logicalKey) {
-        String nombre = props.topic().queues().get(logicalKey);
+    private Queue buildQueueWithDlq(String logicalKey) {
+        String nombre = props.queues().get(logicalKey);
         Map<String, Object> args = new HashMap<>();
         args.put("x-dead-letter-exchange", props.dlx());
         args.put("x-dead-letter-routing-key", nombre);
         args.put("x-message-ttl", props.messageTtlMs());
         return QueueBuilder.durable(nombre).withArguments(args).build();
-    }
-
-    /**
-     * Cola de negocio durable con argumentos de dead-lettering apuntando al DLX,
-     * usando la misma routing key en la DLQ (patron 1 cola -> 1 DLQ). Los mensajes que
-     * esperan mas de messageTtlMs sin ser consumidos expiran y viajan a la DLQ (reason=expired).
-     */
-    private Queue buildQueueWithDlq(String logicalKey) {
-        Map<String, Object> args = new HashMap<>();
-        args.put("x-dead-letter-exchange", props.dlx());
-        args.put("x-dead-letter-routing-key", props.routingKeys().get(logicalKey));
-        args.put("x-message-ttl", props.messageTtlMs());
-        return QueueBuilder.durable(props.queues().get(logicalKey)).withArguments(args).build();
     }
 }

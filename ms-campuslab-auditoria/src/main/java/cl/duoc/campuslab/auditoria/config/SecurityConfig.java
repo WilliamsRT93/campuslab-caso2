@@ -20,8 +20,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Seguridad del registro de auditoria: valida el JWT de Cognito y solo permite el rol Admin
- * en /api/reporteria/auditoria (misma ruta que antes, mismo IDaaS y patron que los demas
- * microservicios -- solo cambia el microservicio que la atiende).
+ * en /api/auditoria (mismo IDaaS y patron que los demas microservicios).
  */
 @Configuration
 @EnableWebSecurity
@@ -43,7 +42,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/error").permitAll()
-                        .requestMatchers("/api/reporteria/**").hasRole("ADMIN")
+                        .requestMatchers("/api/auditoria/**").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(sinToken()))
                 .oauth2ResourceServer(oauth -> oauth

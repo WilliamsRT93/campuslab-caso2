@@ -15,7 +15,7 @@
     <artifactId>ms-campuslab-auditoria</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>ms-campuslab-auditoria</name>
-    <description>Microservicio CONSUMIDOR del topico Kafka campuslab.auditoria (EP5) -- separado de ms-campuslab-reporteria para que cada dominio (ventas/auditoria) tenga su propio microservicio</description>
+    <description>Microservicio de auditoria: traza el ciclo de vida de la reserva (consumidor Kafka de campuslab.reservas) para CampusLab</description>
 
     <properties>
         <java.version>17</java.version>

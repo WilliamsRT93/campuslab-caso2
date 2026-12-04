@@ -1,0 +1,55 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ms-campuslab-reservas
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:reservas;DB_CLOSE_DELAY=-1}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:admin}
+    password: ${RABBITMQ_PASS:admin123}
+    virtual-host: /
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 1
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+
+# Nombres de exchange/colas/routing-keys CENTRALIZADOS (misma topologia que declara
+# ms-campuslab-rabbitmq-admin -- este microservicio NO vuelve a declarar colas/exchanges,
+# solo publica y consume usando estos nombres).
+campuslab:
+  rabbitmq:
+    exchange: cmd.direct
+    queue-email: q.cmd.email
+    queue-prep: q.cmd.prep
+    queue-voucher: q.cmd.voucher
+    routing-key-email: email.send
+    routing-key-prep: prep.ticket
+    routing-key-voucher: voucher.gen
+  # Topico Kafka de reservas en tiempo real. Este microservicio es el UNICO productor;
+  # el consumidor (ms-campuslab-reporteria) nunca publica aca -- regla de diseno de EP5.
+  kafka:
+    topico-reservas: campuslab.reservas
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

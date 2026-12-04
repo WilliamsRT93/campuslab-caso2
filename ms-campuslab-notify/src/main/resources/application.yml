@@ -19,27 +19,21 @@ spring:
 
 # Nombres de exchange/colas/routing-keys CENTRALIZADOS (misma topologia que declara
 # ms-campuslab-rabbitmq-admin -- este microservicio NO vuelve a declarar colas/exchanges,
-# solo consume usando estos nombres). Unico consumidor de notificaciones, documentos,
-# auditoria y los eventos de dominio (reserva.# / catalogo.#) -- bookings y catalog
-# SOLO publican (regla de diseno: productor y consumidor nunca son el mismo servicio).
+# solo consume usando estos nombres). Unico consumidor de las 3 colas de negocio (email,
+# prep, voucher) -- ms-campuslab-reservas SOLO publica (regla de diseno: productor y
+# consumidor nunca son el mismo servicio).
 campuslab:
   rabbitmq:
-    exchange: campuslab.exchange
+    exchange: cmd.direct
     # Reintentos de errores recuperables antes de enviar el mensaje a la DLQ (ManejadorErroresListener)
     max-reintentos: 3
     espera-reintento-ms: 1000
-    queue-notificaciones: cola-notificaciones
-    queue-documentos: cola-documentos
-    queue-auditoria: cola-auditoria
-    routing-key-notificaciones: reserva.notificacion
-    routing-key-documentos: reserva.documento
-    routing-key-auditoria: reserva.auditoria
-    # Exchange TOPIC (lo declara el administrador): eventos enrutados por patron
-    topic-exchange: campuslab.eventos
-    queue-eventos-reservas: cola-eventos-reservas
-    queue-eventos-catalogo: cola-eventos-catalogo
-    routing-key-evento-reserva: reserva.creada
-    routing-key-evento-catalogo: catalogo.producto
+    queue-email: q.cmd.email
+    queue-prep: q.cmd.prep
+    queue-voucher: q.cmd.voucher
+    routing-key-email: email.send
+    routing-key-prep: prep.ticket
+    routing-key-voucher: voucher.gen
 
 management:
   endpoints:

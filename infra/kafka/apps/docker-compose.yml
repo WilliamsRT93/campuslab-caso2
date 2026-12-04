@@ -1,0 +1,40 @@
+# Microservicios de Kafka (EP5) que corren en la MISMA EC2 dedicada que el cluster
+# (infra/kafka/cluster) y Kafka-UI (infra/kafka/kafka-ui): el administrador de topicos, el
+# panel de reportes y el registro de auditoria -- cada dominio en su propio microservicio
+# consumidor (ninguno publica lo que consume). Se despliegan aparte porque son
+# microservicios de aplicacion, no infraestructura del broker -- misma separacion que infra/apps.
+#
+#   cd infra/kafka/apps && docker compose up -d --build
+#   kafka-admin: http://<IP>:8084/swagger-ui.html
+#   reportes (reservas): http://<IP>:8085/api/reportes/reservas
+#   auditoria: http://<IP>:8087/api/reportes/auditoria
+#
+# network_mode host: llegan a localhost:9092/9093/9094 (publicados por infra/kafka/cluster en
+# la misma EC2) sin tener que unir redes de dos proyectos docker-compose distintos.
+services:
+  kafka-admin:
+    build: ../../../ms-campuslab-kafka-admin
+    container_name: campuslab-kafka-admin
+    network_mode: host
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: localhost:9092,localhost:9093,localhost:9094
+      SECURITY_ENABLED: ${SECURITY_ENABLED:-true}
+    restart: unless-stopped
+
+  reportes:
+    build: ../../../ms-campuslab-reportes
+    container_name: campuslab-reportes
+    network_mode: host
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: localhost:9092,localhost:9093,localhost:9094
+      SECURITY_ENABLED: ${SECURITY_ENABLED:-true}
+    restart: unless-stopped
+
+  auditoria:
+    build: ../../../ms-campuslab-auditoria
+    container_name: campuslab-auditoria
+    network_mode: host
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: localhost:9092,localhost:9093,localhost:9094
+      SECURITY_ENABLED: ${SECURITY_ENABLED:-true}
+    restart: unless-stopped

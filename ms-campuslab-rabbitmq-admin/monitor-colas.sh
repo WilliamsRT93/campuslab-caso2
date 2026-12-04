@@ -27,23 +27,23 @@ R='\033[0m'; B='\033[1m'; VERDE='\033[0;32m'; AMA='\033[1;33m'; ROJO='\033[0;31m
 CYAN='\033[0;36m'; GRIS='\033[0;90m'
 
 declare -A ETIQUETA=(
-  ["cola-notificaciones"]="📧 NOTIFICACIÓN"
-  ["cola-notificaciones-dlq"]="📧 NOTIFICACIÓN"
-  ["cola-documentos"]="📄 DOCUMENTO"
-  ["cola-documentos-dlq"]="📄 DOCUMENTO"
-  ["cola-auditoria"]="📋 AUDITORÍA"
-  ["cola-auditoria-dlq"]="📋 AUDITORÍA"
+  ["q.cmd.email"]="📧 EMAIL"
+  ["q.cmd.email.dlq"]="📧 EMAIL"
+  ["q.cmd.prep"]="🎟️ PREPARACIÓN"
+  ["q.cmd.prep.dlq"]="🎟️ PREPARACIÓN"
+  ["q.cmd.voucher"]="🎫 VOUCHER"
+  ["q.cmd.voucher.dlq"]="🎫 VOUCHER"
 )
 declare -A PUB ACK MSG
 
 echo -e "${B}${CYAN}╔══════════════════════════════════════════════════════════════╗${R}"
-echo -e "${B}${CYAN}║      🐰  MONITOR EN VIVO — RabbitMQ CampusLab (EP3)            ║${R}"
+echo -e "${B}${CYAN}║      🐰  MONITOR EN VIVO — RabbitMQ CampusLab                  ║${R}"
 echo -e "${B}${CYAN}╚══════════════════════════════════════════════════════════════╝${R}"
 echo -e "${GRIS}Servidor: ${HOST}  |  Panel web: http://${HOST}:15672  |  Ctrl+C para salir${R}"
-echo -e "${GRIS}Esperando cargas... (realice una reserva o un cambio de catálogo en la app)${R}"
+echo -e "${GRIS}Esperando cargas... (realice una reserva o un cambio de estado en la app)${R}"
 echo
 
-COLAS_CONOCIDAS=(cola-auditoria cola-auditoria-dlq cola-documentos cola-documentos-dlq cola-notificaciones cola-notificaciones-dlq)
+COLAS_CONOCIDAS=(q.cmd.email q.cmd.email.dlq q.cmd.prep q.cmd.prep.dlq q.cmd.voucher q.cmd.voucher.dlq)
 
 # extrae un contador numerico de un JSON (lee de stdin)
 num() { sed -n "s/.*\"$1\":\([0-9][0-9]*\).*/\1/p" | head -1; }

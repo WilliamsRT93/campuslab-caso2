@@ -22,8 +22,8 @@ flowchart TB
       APIGW["API Gateway (HTTP API)<br/>JWT Authorizer"]
       subgraph EC2["EC2 · Docker Compose"]
         BFF["ms-campuslab-bff<br/>Spring Security<br/>valida JWT + roles + CORS"]
-        CAT["ms-campuslab-catalog<br/>CRUD productos (H2)"]
-        BOOK["ms-campuslab-bookings<br/>CRUD reservas (H2)<br/>validacion nombre/rut/fecha"]
+        CAT["ms-campuslab-catalogo<br/>CRUD productos (H2)"]
+        BOOK["ms-campuslab-reservas<br/>CRUD reservas (H2)<br/>validacion nombre/rut/fecha"]
       end
     end
 
@@ -49,7 +49,7 @@ flowchart TB
 5. La petición llega al **BFF**, que **vuelve a validar** el JWT (firma, issuer,
    `token_use=access`, `client_id`) y aplica **autorización por rol** (claim
    `cognito:groups`). Si el rol no puede usar el endpoint responde **403**.
-6. El BFF reenvía la petición al microservicio de dominio (**catalog** o **bookings**),
+6. El BFF reenvía la petición al microservicio de dominio (**catalogo** o **reservas**),
    que son internos (no expuestos públicamente).
 
 > Regla de oro del caso: **JWT → API Gateway → BFF → microservicio de dominio.**
@@ -60,8 +60,8 @@ flowchart TB
 |---|---|---|
 | frontend-campuslab | React + Vite + TypeScript + MSAL | Login Microsoft, PKCE con Cognito, CRUD |
 | ms-campuslab-bff | Spring Boot + Spring Security (OAuth2 RS) | Valida JWT, roles, CORS, enruta al dominio |
-| ms-campuslab-catalog | Spring Boot + JPA (H2) | CRUD de productos/recursos |
-| ms-campuslab-bookings | Spring Boot + JPA (H2) | CRUD de reservas + validación de esquema |
+| ms-campuslab-catalogo | Spring Boot + JPA (H2) | CRUD de productos/recursos |
+| ms-campuslab-reservas | Spring Boot + JPA (H2) | CRUD de reservas + validación de esquema |
 | Amazon Cognito | User Pool + Hosted UI | IDaaS / emisor del JWT, federado a Entra |
 | Microsoft Entra ID | App Registration | Autenticador corporativo (Microsoft) |
 | AWS API Gateway | HTTP API + JWT Authorizer | Puerta de entrada, valida JWT (sin Lambda) |
@@ -90,7 +90,8 @@ Un cuerpo inválido responde **400** con el detalle por campo.
 
 ## Mensajería asíncrona (EP3)
 
-Los microservicios de reservas y catálogo publican eventos en un cluster RabbitMQ de 2 nodos (EC2 exclusiva): `campuslab.exchange`
-(direct) enruta `reserva.notificacion`, `reserva.documento` y `reserva.auditoria` a sus colas, y `campuslab.dlx` recibe los mensajes
-rechazados en `cola-*-dlq`. `ms-campuslab-rabbitmq-admin` es el único dueño de la topología. Los productores usan *publisher confirms* (el broker confirma cada mensaje) y las colas de negocio tienen un TTL de 60 s: lo que no se consume a tiempo expira hacia su DLQ (`reason: expired`). Detalle y diagramas en el `README.md` y en
+El microservicio de reservas publica eventos en un cluster RabbitMQ de 2 nodos (EC2 exclusiva): `cmd.direct`
+(direct) enruta `email.send`, `prep.ticket` y `voucher.gen` a sus 3 colas (`q.cmd.email`, `q.cmd.prep`, `q.cmd.voucher`),
+el mismo `cmd.topic` (topic) las enruta tambien por patrón (`email.*`, `prep.#`, `voucher.*`), y `cmd.dead.dlx` recibe los
+mensajes rechazados en `q.cmd.*.dlq`. `ms-campuslab-rabbitmq-admin` es el único dueño de la topología. Los productores usan *publisher confirms* (el broker confirma cada mensaje) y las colas de negocio tienen un TTL de 60 s: lo que no se consume a tiempo expira hacia su DLQ (`reason: expired`). Detalle y diagramas en el `README.md` y en
 [`guia-despliegue.md`](guia-despliegue.md) (secciones 6 a 8).

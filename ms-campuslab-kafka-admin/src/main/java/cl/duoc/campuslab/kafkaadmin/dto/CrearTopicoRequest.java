@@ -14,35 +14,35 @@ import jakarta.validation.constraints.Pattern;
  */
 public record CrearTopicoRequest(
 
-        @Schema(description = "Nombre del topico. Convencion del proyecto: '<dominio>.<entidad>', ej. campuslab.ventas",
-                example = "campuslab.ventas")
+        @Schema(description = "Nombre del topico. Convencion del proyecto: '<dominio>.<entidad>', ej. campuslab.reservas",
+                example = "campuslab.reservas")
         @NotBlank(message = "El nombre del topico no puede estar vacio")
         @Pattern(regexp = "^[a-zA-Z0-9._-]{3,249}$",
                 message = "El nombre debe tener 3-249 caracteres (letras, numeros, puntos, guiones y guion bajo)")
         String nombre,
 
         @Schema(description = "Numero de particiones: a mas particiones, mas paralelismo (varios consumidores del "
-                + "mismo grupo pueden leer particiones distintas al mismo tiempo). 3 es un buen valor por defecto "
-                + "para este proyecto (2 brokers, poca carga).", example = "3")
+                + "mismo grupo pueden leer particiones distintas al mismo tiempo). 3 es el valor que usan ambos "
+                + "topicos de este proyecto.", example = "3")
         @Min(value = 1, message = "Debe haber al menos 1 particion")
         @Max(value = 50, message = "Maximo 50 particiones")
         int particiones,
 
         @Schema(description = "En cuantos brokers se replica cada particion (tolerancia a fallos). No puede ser "
-                + "mayor a la cantidad de brokers del cluster -- en este proyecto hay 2 brokers, asi que el maximo "
-                + "util es 2.", example = "2")
+                + "mayor a la cantidad de brokers del cluster -- en este proyecto hay 3 brokers, asi que el maximo "
+                + "util es 3.", example = "3")
         @Min(value = 1, message = "El factor de replicacion debe ser al menos 1")
         @Max(value = 10, message = "Factor de replicacion maximo 10")
         short factorReplicacion,
 
         @Schema(description = "Cuanto tiempo (en milisegundos) Kafka conserva los mensajes antes de poder borrarlos. "
                 + "Opcional: si se omite, el topico hereda el valor por defecto del broker (168 horas). "
-                + "604800000 ms = 7 dias.", example = "604800000")
+                + "2592000000 ms = 30 dias.", example = "2592000000")
         Long retencionMs,
 
         @Schema(description = "Que hace Kafka con los mensajes viejos: 'delete' los borra al cumplirse retencionMs "
-                + "(uso normal de este proyecto); 'compact' en vez de borrar conserva solo el ULTIMO mensaje por "
-                + "key (util para topicos tipo 'estado actual', no se usa en este proyecto). Opcional.",
+                + "(usado por campuslab.reservas); 'compact' en vez de borrar conserva solo el ULTIMO mensaje por "
+                + "key (usado por campuslab.audit.timeline, el topico 'estado actual' de auditoria). Opcional.",
                 example = "delete")
         @Pattern(regexp = "delete|compact", message = "cleanupPolicy debe ser 'delete' o 'compact'")
         String cleanupPolicy) {

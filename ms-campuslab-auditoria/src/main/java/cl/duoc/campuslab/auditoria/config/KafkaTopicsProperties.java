@@ -8,7 +8,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties(prefix = "campuslab.kafka")
 public record KafkaTopicsProperties(
-        String topicoAuditoria,
+        String topicoReservas,
+        String topicoAuditTimeline,
         String consumerGroupAuditoria,
         int maxReintentos,
         long esperaReintentoMs) {

@@ -10,13 +10,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Registro de auditoria, alimentado SOLO por AuditoriaEventosListener -- esta API nunca
- * escribe, solo lee para mostrarlo. Misma ruta que antes tenia ms-campuslab-reporteria
- * (/api/reporteria/auditoria) para no tener que tocar el frontend ni la ruta de API Gateway,
- * solo el microservicio de destino (ver infra/cloudformation/api-gateway-rutas.yaml,
- * parametro AuditoriaBaseUrl). Paginado por cursor ("before"), igual que el panel de ventas.
+ * escribe, solo lee para mostrarlo. Paginado por cursor ("before"), igual que el panel de
+ * reportes.
  */
 @RestController
-@RequestMapping("/api/reporteria/auditoria")
+@RequestMapping("/api/auditoria")
 public class AuditoriaController {
 
     private final EventoAuditoriaRepository eventoAuditoriaRepository;

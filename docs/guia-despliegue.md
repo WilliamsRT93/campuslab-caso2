@@ -73,7 +73,7 @@ reconstruir el frontend (`docker compose up -d --build frontend`).
 
 1. Crear una instancia RDS PostgreSQL (`campuslab-postgres`, clase `db.t3.micro`) con acceso público solo para la demostración.
 2. En su Security Group abrir el puerto **5432**.
-3. Crear una base por microservicio: `CREATE DATABASE campuslab_bookings;` y `CREATE DATABASE campuslab_catalog;`.
+3. Crear una base por microservicio: `CREATE DATABASE campuslab_reservas;` y `CREATE DATABASE campuslab_catalogo;`.
 4. Entregar a cada microservicio `DB_URL` (`jdbc:postgresql://<endpoint>:5432/<base>`), `DB_DRIVER=org.postgresql.Driver`, `DB_USER` y `DB_PASSWORD`
    (ver `infra/apps/.env.example`). Hibernate crea las tablas al arrancar; sin esas variables se usa H2 en memoria.
 5. Visualizar las bases con DBeaver (conexión PostgreSQL al endpoint de RDS).
@@ -84,12 +84,12 @@ reconstruir el frontend (`docker compose up -d --build frontend`).
 2. Security Group: **22** (SSH), **5672-5673** (AMQP), **15672-15673** (panel nativo), **8083** (API administrativa y Swagger);
    **4369** y **25672** solo desde el mismo Security Group (comunicación entre los nodos del cluster).
 3. Asociar una **IP elástica** (EC2 → Direcciones IP elásticas → Asignar → Asociar): se mantiene aunque el laboratorio se apague.
-4. Instalar Docker con el plugin Compose, copiar `infra/rabbitmq-cluster/` y ejecutar `docker compose up -d`.
+4. Instalar Docker con el plugin Compose, copiar `infra/rabbitmq/cluster/` y ejecutar `docker compose up -d`.
    Los dos nodos (`rabbitmq-1` y `rabbitmq-2`) comparten cookie y se descubren con `rabbitmq.conf`; el servicio usa `restart: unless-stopped`
    para subir solo al reiniciar el laboratorio.
 5. Verificar el cluster: `docker exec rabbitmq-1 rabbitmqctl cluster_status` debe listar ambos nodos en *Running Nodes*.
 6. Microservicio administrador: `mvn clean package` en `ms-campuslab-rabbitmq-admin`, copiar el JAR a `/home/ec2-user/rabbitmq-admin.jar`
-   e instalar `infra/rabbitmq-cluster/rabbitmq-admin.service` con systemd. Al arrancar **declara los exchanges, las colas, las DLQ y los bindings**.
+   e instalar `infra/rabbitmq/cluster/rabbitmq-admin.service` con systemd. Al arrancar **declara los exchanges, las colas, las DLQ y los bindings**.
 7. Apuntar los microservicios: `RABBITMQ_HOST=<IP elástica>`, `RABBITMQ_PORT`, `RABBITMQ_USER`, `RABBITMQ_PASS`.
 8. Verificar: panel `http://<IP>:15672`, Swagger `http://<IP>:8083/swagger-ui.html` y `ms-campuslab-rabbitmq-admin/monitor-colas.sh`.
 
@@ -115,9 +115,9 @@ Para desarrollo, los tres microservicios corren con perfil `local` (sin validar 
 
 ```bash
 # terminal 1
-cd ms-campuslab-catalog && mvn spring-boot:run
+cd ms-campuslab-catalogo && mvn spring-boot:run
 # terminal 2
-cd ms-campuslab-bookings && mvn spring-boot:run
+cd ms-campuslab-reservas && mvn spring-boot:run
 # terminal 3
 cd ms-campuslab-bff && mvn spring-boot:run -Dspring-boot.run.profiles=local
 # terminal 4

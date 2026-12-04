@@ -32,10 +32,10 @@ case "$modo" in
     exec ssh -tt "${SSH_OPTS[@]}" -i "$KEY_RABBIT" "ec2-user@${HOST_RABBIT}" "./monitor-colas.sh localhost admin admin123 2"
     ;;
   logs)
-    echo "📜 SSH → ${HOST_APPS}: logs de bookings y catalog en vivo (Ctrl+C para salir)"
+    echo "📜 SSH → ${HOST_APPS}: logs de reservas y catalogo en vivo (Ctrl+C para salir)"
     echo "   Filtro: eventos publicados, mensajes consumidos, ACK y envios a la DLQ"
     exec ssh "${SSH_OPTS[@]}" -i "$KEY_APPS" "ec2-user@${HOST_APPS}" \
-      "cd /home/ec2-user/apps && sudo docker compose -f compose-ec2.yml logs -f --no-log-prefix --tail 0 bookings catalog 2>&1 \
+      "cd /home/ec2-user/apps && sudo docker compose -f compose-ec2.yml logs -f --no-log-prefix --tail 0 reservas catalogo 2>&1 \
         | grep --line-buffered -E 'Evento publicado|Evento de reserva|Evento de catalogo|publisher confirm|Mensaje devuelto|Error recuperable|Enviando notificacion|Generando documento|Registrando auditoria|confirmad|DLQ' \
         | sed -u -e 's/^[0-9T:.Z-]* *//' \
                  -e 's/.*Evento publicado/\x1b[32m📥 Evento publicado/' \

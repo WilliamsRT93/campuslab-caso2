@@ -17,22 +17,25 @@ spring:
     console:
       enabled: true
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
     consumer:
       auto-offset-reset: earliest
       enable-auto-commit: false
     listener:
       ack-mode: record
 
-# Nombre de topico y consumer group CENTRALIZADOS (rubrica EP5, indicador 1, 12%). Este
-# microservicio SOLO CONSUME -- nunca publica en este mismo topico (regla de diseno: el
-# productor y el consumidor de un mismo flujo nunca pueden ser el mismo microservicio).
-# Productor real: ms-campuslab-catalog. Separado de ms-campuslab-reporteria (ventas):
-# cada dominio tiene su propio microservicio consumidor.
+# Nombre de topico y consumer group CENTRALIZADOS. Este microservicio CONSUME campuslab.reservas
+# -- nunca publica en ESE mismo topico (regla de diseno: el productor y el consumidor de un
+# mismo flujo nunca pueden ser el mismo microservicio). Productor real: ms-campuslab-reservas.
+# El MISMO topico tambien lo consume ms-campuslab-reportes (fuente unica de verdad de eventos
+# de la reserva) -- cada uno con su propio consumer group. Ademas, este microservicio SI
+# PRODUCE un segundo topico propio (campuslab.audit.timeline, compactado): republica un
+# resumen con solo el ULTIMO estado por reserva, para consultas historicas rapidas.
 campuslab:
   kafka:
-    topico-auditoria: campuslab.auditoria
-    consumer-group-auditoria: reporteria-auditoria
+    topico-reservas: campuslab.reservas
+    topico-audit-timeline: campuslab.audit.timeline
+    consumer-group-auditoria: auditoria-reservas
     # Reintentos de errores recuperables (parseo/BD transitoria) antes de enviar a la DLT (topico.dlt)
     max-reintentos: 3
     espera-reintento-ms: 1000

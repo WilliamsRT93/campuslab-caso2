@@ -204,11 +204,14 @@ export function ProbarColasPanel() {
         <>
           <h4 className="sub-h">Exchange topic <code>{exchangeTopic}</code>: el enrutamiento es por patron (<code>#</code> = cero o mas palabras)</h4>
           <div className="form-actions">
-            <button className="btn btn-ghost" disabled={enviando} onClick={() => void enviarATopic('reserva.creada')}>
-              reserva.creada → cola-eventos-reservas
+            <button className="btn btn-ghost" disabled={enviando} onClick={() => void enviarATopic('email.recordatorio')}>
+              email.recordatorio → q.cmd.email
             </button>
-            <button className="btn btn-ghost" disabled={enviando} onClick={() => void enviarATopic('catalogo.producto.creacion')}>
-              catalogo.producto.creacion → cola-eventos-catalogo
+            <button className="btn btn-ghost" disabled={enviando} onClick={() => void enviarATopic('prep.urgente.hoy')}>
+              prep.urgente.hoy → q.cmd.prep
+            </button>
+            <button className="btn btn-ghost" disabled={enviando} onClick={() => void enviarATopic('voucher.extra')}>
+              voucher.extra → q.cmd.voucher
             </button>
             <button className="btn btn-ghost" disabled={enviando} onClick={() => void enviarATopic('otro.dominio')}>
               otro.dominio → sin coincidencia

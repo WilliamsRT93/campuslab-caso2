@@ -2,11 +2,11 @@
 # =============================================================================
 # probar-topic.sh — Prueba del exchange TOPIC (bash + curl)
 #
-# Publica por el API Gateway (POST /api/rabbitmq/publicar) en el exchange topic "campuslab.eventos" con tres
-# routing keys y muestra a que cola(s) las enruto el broker segun el patron del binding:
-#   reserva.creada             -> cola-eventos-reservas   (patron reserva.#)
-#   catalogo.producto.creacion -> cola-eventos-catalogo   (patron catalogo.#)
-#   otro.dominio               -> ninguna: el broker la devuelve (sin coincidencia de patron)
+# Publica por el API Gateway (POST /api/rabbitmq/publicar) en el exchange topic "cmd.topic" con
+# tres routing keys y muestra a que cola(s) las enruto el broker segun el patron del binding:
+#   email.recordatorio   -> q.cmd.email    (patron email.*)
+#   prep.urgente.hoy     -> q.cmd.prep     (patron prep.#)
+#   otro.dominio         -> ninguna: el broker la devuelve (sin coincidencia de patron)
 #
 # Uso:  ./probar-topic.sh      Variables: USUARIO=admin CLAVE=Admin123! COGNITO_CLIENT_ID=... API_GATEWAY=...
 # =============================================================================
@@ -19,12 +19,12 @@ TOKEN=$(curl -s -m 15 -X POST "https://cognito-idp.${REGION}.amazonaws.com/" -H 
   -d "{\"AuthFlow\":\"USER_PASSWORD_AUTH\",\"ClientId\":\"${CLIENT_ID}\",\"AuthParameters\":{\"USERNAME\":\"${USUARIO}\",\"PASSWORD\":\"${CLAVE}\"}}" \
   | sed -n 's/.*"AccessToken":"\([^"]*\)".*/\1/p')
 [ -n "$TOKEN" ] || { echo "❌ No se pudo obtener el token"; exit 1; }
-echo "Exchange topic: campuslab.eventos   (reserva.# -> cola-eventos-reservas | catalogo.# -> cola-eventos-catalogo)"
-for clave in reserva.creada catalogo.producto.creacion otro.dominio; do
+echo "Exchange topic: cmd.topic   (email.* -> q.cmd.email | prep.# -> q.cmd.prep | voucher.* -> q.cmd.voucher)"
+for clave in email.recordatorio prep.urgente.hoy otro.dominio; do
   echo
-  echo "\$ curl -X POST $API/api/rabbitmq/publicar -d '{\"exchange\":\"campuslab.eventos\",\"routingKey\":\"$clave\",...}'"
+  echo "\$ curl -X POST $API/api/rabbitmq/publicar -d '{\"exchange\":\"cmd.topic\",\"routingKey\":\"$clave\",...}'"
   R=$(curl -s -m 20 -X POST "$API/api/rabbitmq/publicar" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-      -d "{\"exchange\":\"campuslab.eventos\",\"routingKey\":\"$clave\",\"mensaje\":\"Prueba del topic con $clave\"}")
+      -d "{\"exchange\":\"cmd.topic\",\"routingKey\":\"$clave\",\"mensaje\":\"Prueba del topic con $clave\"}")
   echo "  routing key : $clave"
   echo "  ruteado     : $(echo "$R" | sed -n 's/.*"ruteado":\([a-z]*\).*/\1/p')   colas: $(echo "$R" | sed -n 's/.*"colasDestino":\[\([^]]*\)\].*/\1/p')"
   echo "  $(echo "$R" | sed -n 's/.*"detalle":"\([^"]*\)".*/\1/p')"

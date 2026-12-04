@@ -13,8 +13,8 @@ campuslab:
   cors:
     allowed-origins: ${FRONTEND_ORIGIN:http://localhost:5173}
   downstream:
-    catalog-url: ${CATALOG_URL:http://localhost:8081}
-    bookings-url: ${BOOKINGS_URL:http://localhost:8082}
+    catalogo-url: ${CATALOGO_URL:http://localhost:8081}
+    reservas-url: ${RESERVAS_URL:http://localhost:8082}
   cognito:
     client-id: ${COGNITO_CLIENT_ID:}
 

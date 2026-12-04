@@ -5,26 +5,34 @@ spring:
   application:
     name: ms-campuslab-kafka-admin
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
 
-# Nombres de topicos y parametros de administracion CENTRALIZADOS (rubrica EP5, indicador 1, 12% y
-# el indicador de "parametros de administracion de topicos", 12%). Nada de nombres o retention/particiones
-# escritos a mano en el codigo de negocio -- todo se lee desde aca via KafkaAdminProperties.
+# Nombres de topicos y parametros de administracion CENTRALIZADOS. Nada de nombres o
+# retention/particiones escritos a mano en el codigo de negocio -- todo se lee desde aca
+# via KafkaAdminProperties.
 campuslab:
   kafka:
     topics:
-      ventas:
-        nombre: campuslab.ventas
+      reservas:
+        nombre: campuslab.reservas
         particiones: 3
-        factor-replicacion: 2
-        retencion-ms: 604800000      # 7 dias: reportes de ventas se consultan en una ventana corta
+        factor-replicacion: 3
+        # 30 dias: fuente unica de verdad del ciclo de vida de la reserva, consumida por
+        # ms-campuslab-reportes (ventana corta) Y ms-campuslab-auditoria (necesita revisarse
+        # mas atras en el tiempo) -- se usa la retencion mas exigente de las dos.
+        retencion-ms: 2592000000
         cleanup-policy: delete
-      auditoria:
-        nombre: campuslab.auditoria
+      audit-timeline:
+        nombre: campuslab.audit.timeline
         particiones: 3
-        factor-replicacion: 2
-        retencion-ms: 2592000000     # 30 dias: la auditoria debe poder revisarse mas atras en el tiempo
-        cleanup-policy: delete
+        factor-replicacion: 3
+        # compact: conserva solo el ULTIMO estado por reserva (key=reservaId), no el historial
+        # completo -- lo produce ms-campuslab-auditoria tras consumir campuslab.reservas.
+        retencion-ms: 1209600000
+        cleanup-policy: compact
+    # Topico logico que usa el publicador de casos de prueba (Swagger "Try it out"): un solo
+    # mensaje en campuslab.reservas alimenta a la vez el panel de reportes y el de auditoria.
+    topico-prueba: reservas
     dlt-suffix: ".dlt"
   # Seguridad de la API: valida el JWT de Cognito y exige rol Admin (grupo "Admin"), mismo IDaaS que el
   # resto de la plataforma CampusLab (Cognito federado con Entra ID).

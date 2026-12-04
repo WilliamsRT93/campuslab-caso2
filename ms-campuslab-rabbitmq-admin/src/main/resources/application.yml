@@ -26,51 +26,49 @@ campuslab:
   validacion:
     api-gateway-url: ${API_GATEWAY_URL:https://obxz43kip7.execute-api.us-east-1.amazonaws.com}
     timeout-segundos: 12
-    rutas:           # las 14 declaradas en CloudFormation; con token deben responder "esperado" (400 = llega al backend y falla la validacion)
+    rutas:           # las declaradas en CloudFormation; con token deben responder "esperado" (400 = llega al backend y falla la validacion)
       - { metodo: GET,    ruta: /api/me, esperado: 200 }
-      - { metodo: GET,    ruta: /api/catalog/resources, esperado: 200 }
-      - { metodo: POST,   ruta: /api/catalog/resources, cuerpo: "{}", esperado: 400 }
-      - { metodo: GET,    ruta: /api/catalog/resources/abc, esperado: 400 }
-      - { metodo: PUT,    ruta: /api/catalog/resources/abc, cuerpo: "{}", esperado: 400 }
-      - { metodo: DELETE, ruta: /api/catalog/resources/abc, esperado: 400 }
-      - { metodo: GET,    ruta: /api/bookings, esperado: 200 }
-      - { metodo: POST,   ruta: /api/bookings, cuerpo: "{}", esperado: 400 }
-      - { metodo: GET,    ruta: /api/bookings/abc, esperado: 400 }
-      - { metodo: PUT,    ruta: /api/bookings/abc, cuerpo: "{}", esperado: 400 }
-      - { metodo: DELETE, ruta: /api/bookings/abc, esperado: 400 }
-      - { metodo: PUT,    ruta: /api/bookings/abc/status, cuerpo: "{}", esperado: 400 }
+      - { metodo: GET,    ruta: /api/catalogo/productos, esperado: 200 }
+      - { metodo: POST,   ruta: /api/catalogo/productos, cuerpo: "{}", esperado: 400 }
+      - { metodo: GET,    ruta: /api/catalogo/productos/abc, esperado: 400 }
+      - { metodo: PUT,    ruta: /api/catalogo/productos/abc, cuerpo: "{}", esperado: 400 }
+      - { metodo: DELETE, ruta: /api/catalogo/productos/abc, esperado: 400 }
+      - { metodo: GET,    ruta: /api/reservas, esperado: 200 }
+      - { metodo: POST,   ruta: /api/reservas, cuerpo: "{}", esperado: 400 }
+      - { metodo: GET,    ruta: /api/reservas/abc, esperado: 400 }
+      - { metodo: PUT,    ruta: /api/reservas/abc, cuerpo: "{}", esperado: 400 }
+      - { metodo: DELETE, ruta: /api/reservas/abc, esperado: 400 }
+      - { metodo: PUT,    ruta: /api/reservas/abc/status, cuerpo: "{}", esperado: 400 }
       - { metodo: GET,    ruta: /api/rabbitmq/topologia, esperado: 200 }
       - { metodo: POST,   ruta: /api/rabbitmq/publicar, cuerpo: "{}", esperado: 400 }
     controles:       # rutas NO declaradas: el gateway debe responder 404 (no hay {proxy+} ni ANY)
       - { metodo: GET,    ruta: /api/no-existe }
-      - { metodo: GET,    ruta: /api/catalog }
-      - { metodo: DELETE, ruta: /api/catalog/resources }
-      - { metodo: PATCH,  ruta: /api/bookings/1 }
-      - { metodo: GET,    ruta: /api/catalog/resources/1/extra }
+      - { metodo: GET,    ruta: /api/catalogo }
+      - { metodo: DELETE, ruta: /api/catalogo/productos }
+      - { metodo: PATCH,  ruta: /api/reservas/1 }
+      - { metodo: GET,    ruta: /api/catalogo/productos/1/extra }
       - { metodo: GET,    ruta: /cualquier/cosa }
   rabbitmq:
-    exchange: campuslab.exchange
-    dlx: campuslab.dlx
+    exchange: cmd.direct
+    topic-exchange: cmd.topic
+    dlx: cmd.dead.dlx
     queues:
-      notificaciones: cola-notificaciones
-      documentos: cola-documentos
-      auditoria: cola-auditoria
-    dlq-suffix: "-dlq"
+      email: q.cmd.email
+      prep: q.cmd.prep
+      voucher: q.cmd.voucher
+    dlq-suffix: ".dlq"
     # TTL de los mensajes en las colas de negocio (ms). Al vencer, van a la DLQ con reason=expired.
     message-ttl-ms: ${MESSAGE_TTL_MS:60000}
-    # Exchange TOPIC: enruta por patron. "#" = cero o mas palabras, "*" = exactamente una palabra.
-    topic:
-      exchange: campuslab.eventos
-      queues:
-        reservas: cola-eventos-reservas
-        catalogo: cola-eventos-catalogo
-      patterns:
-        reservas: "reserva.#"
-        catalogo: "catalogo.#"
+    # Exchange direct: routing key exacta. Exchange topic: enruta por patron ("#" = cero o mas
+    # palabras, "*" = exactamente una palabra) -- las 3 colas reciben por AMBOS exchanges.
     routing-keys:
-      notificaciones: reserva.notificacion
-      documentos: reserva.documento
-      auditoria: reserva.auditoria
+      email: email.send
+      prep: prep.ticket
+      voucher: voucher.gen
+    topic-patterns:
+      email: "email.*"
+      prep: "prep.#"
+      voucher: "voucher.*"
   # Seguridad de la API: valida el JWT de Cognito y exige rol Admin (grupo "Admin").
   # SECURITY_ENABLED=false la desactiva (solo para desarrollo local sin acceso a Cognito).
   security:

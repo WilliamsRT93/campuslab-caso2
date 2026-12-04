@@ -26,9 +26,8 @@ import org.springframework.kafka.support.SendResult;
 class PublicadorPruebaKafkaServiceTest {
 
     private static final KafkaAdminProperties PROPS = new KafkaAdminProperties(
-            Map.of(
-                    "ventas", new KafkaAdminProperties.TopicoConfig("campuslab.ventas", 3, 2, 604800000L, "delete"),
-                    "auditoria", new KafkaAdminProperties.TopicoConfig("campuslab.auditoria", 3, 2, 2592000000L, "delete")),
+            Map.of("reservas", new KafkaAdminProperties.TopicoConfig("campuslab.reservas", 3, 3, 2592000000L, "delete")),
+            "reservas",
             ".dlt");
 
     @SuppressWarnings("unchecked")
@@ -43,24 +42,24 @@ class PublicadorPruebaKafkaServiceTest {
     }
 
     @Test
-    void publicaUnaVentaValidaConJsonParseable() {
-        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.ventas");
+    void publicaUnaReservaValidaConJsonParseable() {
+        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.reservas");
         PublicadorPruebaKafkaService service = new PublicadorPruebaKafkaService(kafkaTemplate, PROPS);
 
-        PublicarPruebaKafkaResponse respuesta = service.publicar(new PublicarPruebaKafkaRequest("ventas", "VALIDO"));
+        PublicarPruebaKafkaResponse respuesta = service.publicar(new PublicarPruebaKafkaRequest("VALIDO"));
 
-        assertThat(respuesta.topico()).isEqualTo("campuslab.ventas");
+        assertThat(respuesta.topico()).isEqualTo("campuslab.reservas");
         assertThat(respuesta.payloadEnviado()).contains("\"reservaId\"").contains("\"estado\": \"SOLICITADA\"");
     }
 
     @Test
-    void publicaUnaAuditoriaMalformadaQueNoEsJsonValido() {
-        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.auditoria");
+    void publicaUnaReservaMalformadaQueNoEsJsonValido() {
+        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.reservas");
         PublicadorPruebaKafkaService service = new PublicadorPruebaKafkaService(kafkaTemplate, PROPS);
 
-        PublicarPruebaKafkaResponse respuesta = service.publicar(new PublicarPruebaKafkaRequest("auditoria", "MALFORMADO"));
+        PublicarPruebaKafkaResponse respuesta = service.publicar(new PublicarPruebaKafkaRequest("MALFORMADO"));
 
-        assertThat(respuesta.topico()).isEqualTo("campuslab.auditoria");
+        assertThat(respuesta.topico()).isEqualTo("campuslab.reservas");
         // JSON a proposito sin cerrar: new com.fasterxml.jackson.databind.ObjectMapper().readTree(...) debe fallar.
         org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () ->
                 new com.fasterxml.jackson.databind.ObjectMapper().readTree(respuesta.payloadEnviado()));
@@ -69,34 +68,34 @@ class PublicadorPruebaKafkaServiceTest {
 
     @Test
     void enviaAlTopicoPublicadoPorLaPropiedadDeConfiguracion() {
-        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.ventas");
+        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.reservas");
         PublicadorPruebaKafkaService service = new PublicadorPruebaKafkaService(kafkaTemplate, PROPS);
 
-        service.publicar(new PublicarPruebaKafkaRequest("ventas", "VALIDO"));
+        service.publicar(new PublicarPruebaKafkaRequest("VALIDO"));
 
-        org.mockito.Mockito.verify(kafkaTemplate).send(eq("campuslab.ventas"), any(), argThat((String p) -> p.contains("reservaId")));
+        org.mockito.Mockito.verify(kafkaTemplate).send(eq("campuslab.reservas"), any(), argThat((String p) -> p.contains("reservaId")));
     }
 
     @Test
     void generaCargaSoloValidaPublicandoLaCantidadDeMensajesPedida() {
-        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.ventas");
+        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.reservas");
         PublicadorPruebaKafkaService service = new PublicadorPruebaKafkaService(kafkaTemplate, PROPS);
 
-        GenerarCargaResponse respuesta = service.generarCarga(new GenerarCargaRequest("ventas", 10, "VALIDO"));
+        GenerarCargaResponse respuesta = service.generarCarga(new GenerarCargaRequest(10, "VALIDO"));
 
-        assertThat(respuesta.topico()).isEqualTo("campuslab.ventas");
+        assertThat(respuesta.topico()).isEqualTo("campuslab.reservas");
         assertThat(respuesta.mensajesPublicados()).isEqualTo(10);
         assertThat(respuesta.validos()).isEqualTo(10);
         assertThat(respuesta.malformados()).isEqualTo(0);
-        org.mockito.Mockito.verify(kafkaTemplate, org.mockito.Mockito.times(10)).send(eq("campuslab.ventas"), any(), any());
+        org.mockito.Mockito.verify(kafkaTemplate, org.mockito.Mockito.times(10)).send(eq("campuslab.reservas"), any(), any());
     }
 
     @Test
     void generaCargaSoloMalformadaSinMensajesValidos() {
-        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.ventas");
+        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.reservas");
         PublicadorPruebaKafkaService service = new PublicadorPruebaKafkaService(kafkaTemplate, PROPS);
 
-        GenerarCargaResponse respuesta = service.generarCarga(new GenerarCargaRequest("ventas", 10, "MALFORMADO"));
+        GenerarCargaResponse respuesta = service.generarCarga(new GenerarCargaRequest(10, "MALFORMADO"));
 
         assertThat(respuesta.validos()).isEqualTo(0);
         assertThat(respuesta.malformados()).isEqualTo(10);
@@ -105,10 +104,10 @@ class PublicadorPruebaKafkaServiceTest {
 
     @Test
     void generaCargaMixtaConMitadValidosYMitadMalformados() {
-        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.ventas");
+        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.reservas");
         PublicadorPruebaKafkaService service = new PublicadorPruebaKafkaService(kafkaTemplate, PROPS);
 
-        GenerarCargaResponse respuesta = service.generarCarga(new GenerarCargaRequest("ventas", 10, "MIXTO"));
+        GenerarCargaResponse respuesta = service.generarCarga(new GenerarCargaRequest(10, "MIXTO"));
 
         assertThat(respuesta.mensajesPublicados()).isEqualTo(10);
         assertThat(respuesta.validos()).isEqualTo(5);
@@ -116,11 +115,12 @@ class PublicadorPruebaKafkaServiceTest {
     }
 
     @Test
-    void generarCargaConTopicoLogicoDesconocidoLanzaSolicitudInvalida() {
-        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.ventas");
-        PublicadorPruebaKafkaService service = new PublicadorPruebaKafkaService(kafkaTemplate, new KafkaAdminProperties(Map.of(), ".dlt"));
+    void generarCargaConTopicoDePruebaDesconocidoLanzaSolicitudInvalida() {
+        KafkaTemplate<String, String> kafkaTemplate = kafkaTemplateQueResponde("campuslab.reservas");
+        PublicadorPruebaKafkaService service = new PublicadorPruebaKafkaService(kafkaTemplate,
+                new KafkaAdminProperties(Map.of(), "reservas", ".dlt"));
 
-        assertThatThrownBy(() -> service.generarCarga(new GenerarCargaRequest("ventas", 10, "VALIDO")))
+        assertThatThrownBy(() -> service.generarCarga(new GenerarCargaRequest(10, "VALIDO")))
                 .isInstanceOf(cl.duoc.campuslab.kafkaadmin.exception.SolicitudInvalidaException.class);
     }
 }

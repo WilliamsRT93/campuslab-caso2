@@ -38,9 +38,8 @@ class RabbitAdminServiceTest {
         admin = mock(RabbitAdmin.class);
         template = mock(RabbitTemplate.class);
         when(admin.getRabbitTemplate()).thenReturn(template);
-        RabbitMQProperties props = new RabbitMQProperties("campuslab.exchange", "campuslab.dlx",
-                Map.of("a", "cola-a"), "-dlq", Map.of("a", "reserva.a"), 60000L,
-            new RabbitMQProperties.Topic("campuslab.eventos", Map.of("r", "cola-ev"), Map.of("r", "reserva.#")));
+        RabbitMQProperties props = new RabbitMQProperties("campuslab.exchange", "campuslab.eventos", "campuslab.dlx",
+                Map.of("a", "cola-a"), "-dlq", Map.of("a", "reserva.a"), Map.of("a", "reserva.#"), 60000L);
         servicio = new RabbitAdminService(admin, props);
     }
 

@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * Ningun nombre ni parametro va escrito a mano en el codigo de negocio.
  */
 @ConfigurationProperties(prefix = "campuslab.kafka")
-public record KafkaAdminProperties(Map<String, TopicoConfig> topics, String dltSuffix) {
+public record KafkaAdminProperties(Map<String, TopicoConfig> topics, String topicoPrueba, String dltSuffix) {
 
     public record TopicoConfig(
             String nombre,

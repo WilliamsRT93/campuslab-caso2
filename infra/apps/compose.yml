@@ -1,15 +1,15 @@
 # Despliegue de las apps de CampusLab en la instancia EC2 (ec2-apps).
-# Levanta: catalogo, reservas, BFF y frontend.
+# Levanta: catalogo, reservas, notificaciones, BFF y frontend.
 #
 #   cd infra/apps && cp .env.example .env   # completar con los datos reales de Cognito/Entra
 #   docker compose up -d --build
 #
 services:
-  catalog:
-    build: ../../ms-campuslab-catalog
-    container_name: campuslab-catalog
+  catalogo:
+    build: ../../ms-campuslab-catalogo
+    container_name: campuslab-catalogo
     environment:
-      DB_URL: ${CATALOG_DB_URL}
+      DB_URL: ${CATALOGO_DB_URL}
       DB_DRIVER: org.postgresql.Driver
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
@@ -22,11 +22,11 @@ services:
     networks: [campuslab]
     restart: unless-stopped
 
-  bookings:
-    build: ../../ms-campuslab-bookings
-    container_name: campuslab-bookings
+  reservas:
+    build: ../../ms-campuslab-reservas
+    container_name: campuslab-reservas
     environment:
-      DB_URL: ${BOOKINGS_DB_URL}
+      DB_URL: ${RESERVAS_DB_URL}
       DB_DRIVER: org.postgresql.Driver
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
@@ -34,14 +34,15 @@ services:
       RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
       RABBITMQ_USER: ${RABBITMQ_USER}
       RABBITMQ_PASS: ${RABBITMQ_PASS}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
     expose:
       - "8082"
     networks: [campuslab]
     restart: unless-stopped
 
-  notify:
-    build: ../../ms-campuslab-notify
-    container_name: campuslab-notify
+  notificaciones:
+    build: ../../ms-campuslab-notificaciones
+    container_name: campuslab-notificaciones
     environment:
       RABBITMQ_HOST: ${RABBITMQ_HOST}
       RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
@@ -60,11 +61,11 @@ services:
       COGNITO_ISSUER_URI: ${COGNITO_ISSUER_URI}
       COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN}
-      CATALOG_URL: http://catalog:8081
-      BOOKINGS_URL: http://bookings:8082
+      CATALOGO_URL: http://catalogo:8081
+      RESERVAS_URL: http://reservas:8082
     ports:
       - "8080:8080"
-    depends_on: [catalog, bookings]
+    depends_on: [catalogo, reservas]
     networks: [campuslab]
     restart: unless-stopped
 

@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Configuracion de mensajeria pura -- SOLO declara el RabbitTemplate que usa
  * ManejadorErroresListener para republicar un mensaje cuando reintenta un error
- * recuperable. No conoce logica de negocio (mismo patron que bookings/catalog).
+ * recuperable. No conoce logica de negocio (mismo patron que reservas/catalogo).
  */
 @Configuration
 public class RabbitMQConfig {

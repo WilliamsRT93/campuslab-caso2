@@ -90,11 +90,11 @@ Resources:
 
 Outputs:
   AppPublicIp:
-    Description: IP elastica del BFF/bookings/catalog/frontend
+    Description: IP elastica del BFF/reservas/catalogo/frontend
     Value: !Ref CampusLabAppEip
   RabbitMqPublicIp:
     Description: IP elastica del administrador RabbitMQ
     Value: !Ref CampusLabRabbitMqEip
   KafkaPublicIp:
-    Description: IP elastica del cluster Kafka/kafka-admin/reporteria/kafka-ui
+    Description: IP elastica del cluster Kafka/kafka-admin/reportes/kafka-ui
     Value: !Ref CampusLabKafkaEip

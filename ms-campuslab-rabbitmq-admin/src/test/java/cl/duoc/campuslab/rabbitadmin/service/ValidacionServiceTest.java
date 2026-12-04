@@ -30,9 +30,8 @@ import org.springframework.amqp.core.QueueInformation;
 class ValidacionServiceTest {
 
     private HttpServer gateway;
-    private final RabbitMQProperties props = new RabbitMQProperties("campuslab.exchange", "campuslab.dlx",
-            Map.of("a", "cola-a"), "-dlq", Map.of("a", "reserva.a"), 60000L,
-            new RabbitMQProperties.Topic("campuslab.eventos", Map.of("r", "cola-ev"), Map.of("r", "reserva.#")));
+    private final RabbitMQProperties props = new RabbitMQProperties("campuslab.exchange", "campuslab.eventos", "campuslab.dlx",
+            Map.of("a", "cola-a"), "-dlq", Map.of("a", "reserva.a"), Map.of("a", "reserva.#"), 60000L);
 
     @AfterEach
     void cerrar() {
@@ -94,16 +93,14 @@ class ValidacionServiceTest {
 
     // ------------------------------------------------------------------ colas
 
+    /** Una sola cola de negocio, con binding al exchange direct Y al exchange topic (mismo patron que el diseno real). */
     private TopologiaResponse topologia(long consumidores) {
         return new TopologiaResponse(List.of(),
                 List.of(new ColaInfo("cola-a", "negocio", 0, consumidores, 0, 0, 60000L, "campuslab.dlx", "n1"),
-                        new ColaInfo("cola-a-dlq", "dlq", 0, 0, 0, 0, null, null, "n1"),
-                        new ColaInfo("cola-ev", "negocio", 0, 1, 0, 0, 60000L, "campuslab.dlx", "n1"),
-                        new ColaInfo("cola-ev-dlq", "dlq", 0, 0, 0, 0, null, null, "n1")),
+                        new ColaInfo("cola-a-dlq", "dlq", 0, 0, 0, 0, null, null, "n1")),
                 List.of(new BindingInfo("campuslab.exchange", "reserva.a", "cola-a"),
-                        new BindingInfo("campuslab.dlx", "reserva.a", "cola-a-dlq"),
-                        new BindingInfo("campuslab.eventos", "reserva.#", "cola-ev"),
-                        new BindingInfo("campuslab.dlx", "cola-ev", "cola-ev-dlq")),
+                        new BindingInfo("campuslab.eventos", "reserva.#", "cola-a"),
+                        new BindingInfo("campuslab.dlx", "cola-a", "cola-a-dlq")),
                 "ahora");
     }
 
@@ -115,9 +112,8 @@ class ValidacionServiceTest {
                 new PublicarMensajeResponse("campuslab.exchange", "reserva.a", true, true, List.of("cola-a"), "ok"));
         RabbitAdminService admin = mock(RabbitAdminService.class);
         when(admin.obtenerInfoCola(eq("cola-a"))).thenReturn(new QueueInformation("cola-a", 0, (int) consumidores));
-        when(admin.obtenerInfoCola(eq("cola-ev"))).thenReturn(new QueueInformation("cola-ev", 0, 1));
-        when(admin.obtenerInfoCola(eq("cola-ev-dlq"))).thenReturn(new QueueInformation("cola-ev-dlq", 0, 0));
         when(admin.obtenerInfoCola(eq("cola-a-dlq"))).thenReturn(
+                new QueueInformation("cola-a-dlq", (int) dlqAntes, 0), new QueueInformation("cola-a-dlq", (int) dlqDespues, 0),
                 new QueueInformation("cola-a-dlq", (int) dlqAntes, 0), new QueueInformation("cola-a-dlq", (int) dlqDespues, 0));
         ValidacionProperties v = new ValidacionProperties("http://x", 5, List.of(), List.of());
         return new ValidacionService(topo, pub, admin, props, v);
@@ -128,13 +124,15 @@ class ValidacionServiceTest {
         ValidacionColasResponse r = servicioDeColas(1, 0, 0).validarColas(false);
         assertThat(r.ok()).isTrue();
         var c = r.colas().get(0);
+        assertThat(c.cola()).isEqualTo("cola-a");
+        assertThat(c.exchange()).isEqualTo("campuslab.exchange");
         assertThat(c.listenerActivo()).isTrue();
         assertThat(c.bindingPrincipal()).isTrue();
         assertThat(c.tieneDlx()).isTrue();
         assertThat(c.tieneTtl()).isTrue();
         assertThat(c.colaMuertaConBinding()).isTrue();
         var topic = r.colas().get(1);
-        assertThat(topic.cola()).isEqualTo("cola-ev");
+        assertThat(topic.cola()).isEqualTo("cola-a");
         assertThat(topic.exchange()).isEqualTo("campuslab.eventos");
         assertThat(topic.routingKey()).isEqualTo("reserva.#");
         assertThat(topic.ok()).isTrue();

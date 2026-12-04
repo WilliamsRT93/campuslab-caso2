@@ -40,7 +40,7 @@
           "name": "GET listar productos",
           "request": {
             "method": "GET", "header": [],
-            "url": { "raw": "{{base_url}}/api/catalog/resources", "host": ["{{base_url}}"], "path": ["api", "catalog", "resources"] }
+            "url": { "raw": "{{base_url}}/api/catalogo/productos", "host": ["{{base_url}}"], "path": ["api", "catalogo", "productos"] }
           },
           "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
             "pm.test('200 OK', () => pm.response.to.have.status(200));" ] } } ]
@@ -49,7 +49,7 @@
           "name": "GET producto por id",
           "request": {
             "method": "GET", "header": [],
-            "url": { "raw": "{{base_url}}/api/catalog/resources/1", "host": ["{{base_url}}"], "path": ["api", "catalog", "resources", "1"] }
+            "url": { "raw": "{{base_url}}/api/catalogo/productos/1", "host": ["{{base_url}}"], "path": ["api", "catalogo", "productos", "1"] }
           }
         },
         {
@@ -58,7 +58,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Laboratorio de IoT\",\n  \"tipo\": \"LABORATORIO\",\n  \"stock\": 1,\n  \"disponible\": true\n}" },
-            "url": { "raw": "{{base_url}}/api/catalog/resources", "host": ["{{base_url}}"], "path": ["api", "catalog", "resources"] }
+            "url": { "raw": "{{base_url}}/api/catalogo/productos", "host": ["{{base_url}}"], "path": ["api", "catalogo", "productos"] }
           },
           "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
             "pm.test('201 Created', () => pm.response.to.have.status(201));" ] } } ]
@@ -69,14 +69,14 @@
             "method": "PUT",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Laboratorio de Redes 3\",\n  \"tipo\": \"LABORATORIO\",\n  \"stock\": 2,\n  \"disponible\": true\n}" },
-            "url": { "raw": "{{base_url}}/api/catalog/resources/1", "host": ["{{base_url}}"], "path": ["api", "catalog", "resources", "1"] }
+            "url": { "raw": "{{base_url}}/api/catalogo/productos/1", "host": ["{{base_url}}"], "path": ["api", "catalogo", "productos", "1"] }
           }
         },
         {
           "name": "DELETE producto (Admin)",
           "request": {
             "method": "DELETE", "header": [],
-            "url": { "raw": "{{base_url}}/api/catalog/resources/5", "host": ["{{base_url}}"], "path": ["api", "catalog", "resources", "5"] }
+            "url": { "raw": "{{base_url}}/api/catalogo/productos/5", "host": ["{{base_url}}"], "path": ["api", "catalogo", "productos", "5"] }
           }
         }
       ]
@@ -88,7 +88,7 @@
           "name": "GET listar reservas",
           "request": {
             "method": "GET", "header": [],
-            "url": { "raw": "{{base_url}}/api/bookings", "host": ["{{base_url}}"], "path": ["api", "bookings"] }
+            "url": { "raw": "{{base_url}}/api/reservas", "host": ["{{base_url}}"], "path": ["api", "reservas"] }
           }
         },
         {
@@ -97,7 +97,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Ana Perez\",\n  \"rut\": \"12345678-5\",\n  \"fecha\": \"2026-09-20T10:30:00\",\n  \"productoId\": 1\n}" },
-            "url": { "raw": "{{base_url}}/api/bookings", "host": ["{{base_url}}"], "path": ["api", "bookings"] }
+            "url": { "raw": "{{base_url}}/api/reservas", "host": ["{{base_url}}"], "path": ["api", "reservas"] }
           },
           "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
             "pm.test('201 Created', () => pm.response.to.have.status(201));" ] } } ]
@@ -108,14 +108,14 @@
             "method": "PUT",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "body": { "mode": "raw", "raw": "{\n  \"status\": \"APROBADA\"\n}" },
-            "url": { "raw": "{{base_url}}/api/bookings/1/status", "host": ["{{base_url}}"], "path": ["api", "bookings", "1", "status"] }
+            "url": { "raw": "{{base_url}}/api/reservas/1/status", "host": ["{{base_url}}"], "path": ["api", "reservas", "1", "status"] }
           }
         },
         {
           "name": "DELETE reserva",
           "request": {
             "method": "DELETE", "header": [],
-            "url": { "raw": "{{base_url}}/api/bookings/1", "host": ["{{base_url}}"], "path": ["api", "bookings", "1"] }
+            "url": { "raw": "{{base_url}}/api/reservas/1", "host": ["{{base_url}}"], "path": ["api", "reservas", "1"] }
           }
         }
       ]
@@ -128,7 +128,7 @@
           "request": {
             "auth": { "type": "noauth" },
             "method": "GET", "header": [],
-            "url": { "raw": "{{base_url}}/api/catalog/resources", "host": ["{{base_url}}"], "path": ["api", "catalog", "resources"] }
+            "url": { "raw": "{{base_url}}/api/catalogo/productos", "host": ["{{base_url}}"], "path": ["api", "catalogo", "productos"] }
           },
           "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
             "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));" ] } } ]
@@ -140,7 +140,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"No permitido\",\n  \"tipo\": \"EQUIPO\",\n  \"stock\": 1,\n  \"disponible\": true\n}" },
-            "url": { "raw": "{{base_url}}/api/catalog/resources", "host": ["{{base_url}}"], "path": ["api", "catalog", "resources"] }
+            "url": { "raw": "{{base_url}}/api/catalogo/productos", "host": ["{{base_url}}"], "path": ["api", "catalogo", "productos"] }
           },
           "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
             "pm.test('403 Forbidden', () => pm.response.to.have.status(403));" ] } } ]
@@ -151,7 +151,7 @@
             "method": "POST",
             "header": [ { "key": "Content-Type", "value": "application/json" } ],
             "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"\",\n  \"rut\": \"rut-malo\",\n  \"fecha\": \"2026-09-20T10:30:00\",\n  \"productoId\": 1\n}" },
-            "url": { "raw": "{{base_url}}/api/bookings", "host": ["{{base_url}}"], "path": ["api", "bookings"] }
+            "url": { "raw": "{{base_url}}/api/reservas", "host": ["{{base_url}}"], "path": ["api", "reservas"] }
           },
           "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
             "pm.test('400 Bad Request', () => pm.response.to.have.status(400));" ] } } ]

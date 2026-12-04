@@ -28,8 +28,8 @@ export interface Identidad {
   isAdmin: boolean;
 }
 
-/** Fila del panel de ventas en tiempo real (EP5, alimentada por ms-campuslab-reporteria via Kafka). */
-export interface ReporteVenta {
+/** Fila del panel de reportes en tiempo real (alimentada por ms-campuslab-reportes via Kafka). */
+export interface ReporteReserva {
   id: number;
   reservaId: number;
   nombre: string;
@@ -40,23 +40,23 @@ export interface ReporteVenta {
   recibidoEn: string;
 }
 
-/** Fila del registro de auditoria del catalogo (EP5, alimentada por ms-campuslab-reporteria via Kafka). */
+/** Fila del registro de auditoria del ciclo de vida de la reserva (alimentada por ms-campuslab-auditoria via Kafka). */
 export interface EventoAuditoria {
   id: number;
-  accion: string;
-  productoId: number;
+  reservaId: number;
   nombre: string | null;
-  tipo: string | null;
-  stock: number | null;
-  disponible: boolean | null;
-  recibidoEn: string;
+  rut: string | null;
+  fecha: string | null;
+  productoId: number;
+  estado: string;
+  registradoEn: string;
 }
 
 /** Pagina de scroll infinito: "total" es el conteo real en la base; "items" trae hasta 50 filas. */
-export interface PaginaVentas { total: number; items: ReporteVenta[] }
+export interface PaginaReportes { total: number; items: ReporteReserva[] }
 export interface PaginaAuditoria { total: number; items: EventoAuditoria[] }
 
-/** Topico de Kafka con su configuracion (EP5, lo entrega el administrador de Kafka). */
+/** Topico de Kafka con su configuracion (lo entrega el administrador de Kafka). */
 export interface TopicoKafka {
   nombre: string;
   particiones: number;
@@ -168,33 +168,32 @@ export const api = {
   publicar: (p: { exchange: string; routingKey: string; mensaje: string }) =>
     request<ResultadoPublicacion>('POST', '/api/rabbitmq/publicar', p),
 
-  // EP5: panel de reporteria/auditoria (ms-campuslab-reporteria, consumidor Kafka)
-  listarVentas: (before?: number) =>
-    request<PaginaVentas>('GET', `/api/reporteria/ventas${before ? `?before=${before}` : ''}`),
-  listarAuditoriaKafka: (before?: number) =>
-    request<PaginaAuditoria>('GET', `/api/reporteria/auditoria${before ? `?before=${before}` : ''}`),
+  // Panel de reportes / registro de auditoria (ambos leen el mismo topico Kafka campuslab.reservas)
+  listarReportes: (before?: number) =>
+    request<PaginaReportes>('GET', `/api/reportes/reservas${before ? `?before=${before}` : ''}`),
+  listarAuditoria: (before?: number) =>
+    request<PaginaAuditoria>('GET', `/api/auditoria${before ? `?before=${before}` : ''}`),
 
-  // EP5: administrador de Kafka (ms-campuslab-kafka-admin)
+  // Administrador de Kafka (ms-campuslab-kafka-admin)
   listarTopicosKafka: () => request<TopicoKafka[]>('GET', '/api/kafka/topics'),
   listarConsumerGroupsKafka: () => request<ConsumerGroupKafka[]>('GET', '/api/kafka/consumer-groups'),
-  publicarPruebaKafka: (p: { topicoLogico: 'ventas' | 'auditoria'; tipoCaso: 'VALIDO' | 'MALFORMADO' }) =>
+  publicarPruebaKafka: (p: { tipoCaso: 'VALIDO' | 'MALFORMADO' }) =>
     request<ResultadoPruebaKafka>('POST', '/api/kafka/prueba/publicar', p),
   generarCargaKafka: (p: {
-    topicoLogico: 'ventas' | 'auditoria';
     cantidadMensajes: number;
     tipoCaso: 'VALIDO' | 'MALFORMADO' | 'MIXTO';
   }) => request<ResultadoCargaKafka>('POST', '/api/kafka/prueba/carga', p),
 
-  listarProductos: () => request<Producto[]>('GET', '/api/catalog/resources'),
-  crearProducto: (p: Omit<Producto, 'id'>) => request<Producto>('POST', '/api/catalog/resources', p),
+  listarProductos: () => request<Producto[]>('GET', '/api/catalogo/productos'),
+  crearProducto: (p: Omit<Producto, 'id'>) => request<Producto>('POST', '/api/catalogo/productos', p),
   actualizarProducto: (id: number, p: Omit<Producto, 'id'>) =>
-    request<Producto>('PUT', `/api/catalog/resources/${id}`, p),
-  eliminarProducto: (id: number) => request<void>('DELETE', `/api/catalog/resources/${id}`),
+    request<Producto>('PUT', `/api/catalogo/productos/${id}`, p),
+  eliminarProducto: (id: number) => request<void>('DELETE', `/api/catalogo/productos/${id}`),
 
-  listarReservas: () => request<Reserva[]>('GET', '/api/bookings'),
+  listarReservas: () => request<Reserva[]>('GET', '/api/reservas'),
   crearReserva: (r: { nombre: string; rut: string; fecha: string; productoId: number }) =>
-    request<Reserva>('POST', '/api/bookings', r),
+    request<Reserva>('POST', '/api/reservas', r),
   cambiarEstado: (id: number, status: string) =>
-    request<Reserva>('PUT', `/api/bookings/${id}/status`, { status }),
-  eliminarReserva: (id: number) => request<void>('DELETE', `/api/bookings/${id}`),
+    request<Reserva>('PUT', `/api/reservas/${id}/status`, { status }),
+  eliminarReserva: (id: number) => request<void>('DELETE', `/api/reservas/${id}`),
 };

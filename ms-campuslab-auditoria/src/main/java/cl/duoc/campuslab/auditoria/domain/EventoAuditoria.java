@@ -6,7 +6,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.Instant;
 
-/** Fila del registro de auditoria: quien creo/actualizo/elimino un producto del catalogo, y cuando. */
+/**
+ * Fila del registro de auditoria: una por cada cambio de estado en el ciclo de vida de una
+ * reserva (quien la solicito, cuando fue aprobada, preparada, usada, devuelta o cancelada).
+ */
 @Entity
 public class EventoAuditoria {
 
@@ -14,56 +17,56 @@ public class EventoAuditoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String accion;
-    private Long productoId;
+    private Long reservaId;
     private String nombre;
-    private String tipo;
-    private Integer stock;
-    private Boolean disponible;
-    private Instant recibidoEn;
+    private String rut;
+    private String fecha;
+    private Long productoId;
+    private String estado;
+    private Instant registradoEn;
 
     protected EventoAuditoria() {
     }
 
-    public EventoAuditoria(String accion, Long productoId, String nombre, String tipo, Integer stock, Boolean disponible) {
-        this.accion = accion;
-        this.productoId = productoId;
+    public EventoAuditoria(Long reservaId, String nombre, String rut, String fecha, Long productoId, String estado) {
+        this.reservaId = reservaId;
         this.nombre = nombre;
-        this.tipo = tipo;
-        this.stock = stock;
-        this.disponible = disponible;
-        this.recibidoEn = Instant.now();
+        this.rut = rut;
+        this.fecha = fecha;
+        this.productoId = productoId;
+        this.estado = estado;
+        this.registradoEn = Instant.now();
     }
 
     public Long getId() {
         return id;
     }
 
-    public String getAccion() {
-        return accion;
-    }
-
-    public Long getProductoId() {
-        return productoId;
+    public Long getReservaId() {
+        return reservaId;
     }
 
     public String getNombre() {
         return nombre;
     }
 
-    public String getTipo() {
-        return tipo;
+    public String getRut() {
+        return rut;
     }
 
-    public Integer getStock() {
-        return stock;
+    public String getFecha() {
+        return fecha;
     }
 
-    public Boolean getDisponible() {
-        return disponible;
+    public Long getProductoId() {
+        return productoId;
     }
 
-    public Instant getRecibidoEn() {
-        return recibidoEn;
+    public String getEstado() {
+        return estado;
+    }
+
+    public Instant getRegistradoEn() {
+        return registradoEn;
     }
 }

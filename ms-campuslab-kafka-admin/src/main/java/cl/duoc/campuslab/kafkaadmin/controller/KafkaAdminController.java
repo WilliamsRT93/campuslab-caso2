@@ -52,13 +52,13 @@ public class KafkaAdminController {
                     + "### Campos\n"
                     + "- `nombre` **(obligatorio)** -- letras, numeros, puntos y guiones.\n"
                     + "- `particiones` **(obligatorio)** -- usar `3` en este proyecto.\n"
-                    + "- `factorReplicacion` **(obligatorio)** -- usar `2` en este proyecto (hay 2 brokers Kafka).\n"
+                    + "- `factorReplicacion` **(obligatorio)** -- usar `3` en este proyecto (hay 3 brokers Kafka).\n"
                     + "- `retencionMs` y `cleanupPolicy` *(opcionales)* -- si se omiten, el topico hereda la "
                     + "configuracion por defecto del broker.\n\n"
                     + "### Respuestas\n"
                     + "- **201** creado.\n"
-                    + "- **409** el nombre ya existe -- los ejemplos 2 y 3 (ventas/auditoria) son A PROPOSITO "
-                    + "para mostrar este caso, no son un error.\n"
+                    + "- **409** el nombre ya existe -- los ejemplos 2 y 3 (reservas y audit.timeline) son A "
+                    + "PROPOSITO para mostrar este caso, no es un error.\n"
                     + "- **400** nombre invalido o particiones/factorReplicacion fuera de rango.")
     @PostMapping("/topics")
     public ResponseEntity<String> crearTopico(
@@ -66,15 +66,15 @@ public class KafkaAdminController {
             @RequestBody(content = @Content(examples = {
                     @ExampleObject(name = "1. Topico nuevo (recomendado: cambiar el nombre y Execute)",
                             summary = "Minimo necesario -- usar este para crear un topico de verdad en la demo",
-                            value = "{\"nombre\": \"campuslab.mi-topico\", \"particiones\": 3, \"factorReplicacion\": 2}"),
-                    @ExampleObject(name = "2. Topico de ventas (YA EXISTE -- a proposito, para ver el 409)",
-                            summary = "Mismos valores que usa ms-campuslab-reporteria para consumir",
-                            value = "{\"nombre\": \"campuslab.ventas\", \"particiones\": 3, \"factorReplicacion\": 2, "
-                                    + "\"retencionMs\": 604800000, \"cleanupPolicy\": \"delete\"}"),
-                    @ExampleObject(name = "3. Topico de auditoria (YA EXISTE -- a proposito, para ver el 409)",
-                            summary = "Mismos valores que usa ms-campuslab-auditoria para consumir",
-                            value = "{\"nombre\": \"campuslab.auditoria\", \"particiones\": 3, \"factorReplicacion\": 2, "
-                                    + "\"retencionMs\": 604800000, \"cleanupPolicy\": \"delete\"}")
+                            value = "{\"nombre\": \"campuslab.mi-topico\", \"particiones\": 3, \"factorReplicacion\": 3}"),
+                    @ExampleObject(name = "2. Topico de reservas (YA EXISTE -- a proposito, para ver el 409)",
+                            summary = "Fuente unica de verdad: la consumen ms-campuslab-reportes y ms-campuslab-auditoria",
+                            value = "{\"nombre\": \"campuslab.reservas\", \"particiones\": 3, \"factorReplicacion\": 3, "
+                                    + "\"retencionMs\": 2592000000, \"cleanupPolicy\": \"delete\"}"),
+                    @ExampleObject(name = "3. Topico audit.timeline (YA EXISTE -- a proposito, para ver el 409)",
+                            summary = "Compactado: solo el ultimo estado por reserva, lo produce ms-campuslab-auditoria",
+                            value = "{\"nombre\": \"campuslab.audit.timeline\", \"particiones\": 3, \"factorReplicacion\": 3, "
+                                    + "\"retencionMs\": 1209600000, \"cleanupPolicy\": \"compact\"}")
             }))
             CrearTopicoRequest request) {
         kafkaAdminService.crearTopico(request);
@@ -122,9 +122,10 @@ public class KafkaAdminController {
             description = "Un consumer group es el conjunto de instancias de un microservicio que se reparten las "
                     + "particiones de un topico (balanceo de carga + resiliencia: si una instancia cae, las demas "
                     + "se quedan con sus particiones). En este proyecto cada microservicio consumidor tiene su "
-                    + "propio grupo: 'reporteria-ventas' (ms-campuslab-reporteria) y 'reporteria-auditoria' "
+                    + "propio grupo, AUNQUE ambos lean el MISMO topico (campuslab.reservas, fuente unica de "
+                    + "verdad): 'reportes-reservas' (ms-campuslab-reportes) y 'auditoria-reservas' "
                     + "(ms-campuslab-auditoria). El campo 'lagTotal' es cuantos mensajes ya se publicaron pero el "
-                    + "grupo todavia no proceso -- subir con el boton de 'Generar carga' del panel de reporteria y "
+                    + "grupo todavia no proceso -- subir con el boton de 'Generar carga' del panel de reportes y "
                     + "ver como baja solo a medida que el consumidor los procesa.")
     @GetMapping("/consumer-groups")
     public ResponseEntity<List<ConsumerGroupResponse>> listarConsumerGroups() {

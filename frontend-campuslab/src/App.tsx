@@ -15,10 +15,10 @@ import {
 import { ProductosPanel } from './components/ProductosPanel';
 import { ReservasPanel } from './components/ReservasPanel';
 import { MensajeriaPanel } from './components/MensajeriaPanel';
-import { ReporteriaPanel } from './components/ReporteriaPanel';
+import { ReportesPanel } from './components/ReportesPanel';
 import './App.css';
 
-type Tab = 'productos' | 'reservas' | 'mensajeria' | 'reporteria';
+type Tab = 'productos' | 'reservas' | 'mensajeria' | 'reportes';
 
 // React (modo desarrollo) ejecuta los efectos dos veces; un codigo de Cognito solo se puede canjear una vez.
 let codigoCanjeado: string | null = null;
@@ -108,11 +108,12 @@ export default function App() {
     return (
       <main className="shell">
         <div className="card login-card">
-          <p className="kicker">CampusLab · Cloud Native</p>
+          <p className="kicker">CampusLab · Red de laboratorios académicos</p>
           <h1>Reserva de laboratorios y equipos</h1>
           <p className="intro">
-            Inicia sesion con tu cuenta institucional de Microsoft o con tu usuario y contraseña de
-            CampusLab para acceder a la plataforma.
+            Plataforma para solicitar, aprobar y hacer seguimiento del uso de laboratorios y equipos
+            entre instituciones de la red. Inicia sesion con tu cuenta institucional de Microsoft o con
+            tu usuario y contraseña de CampusLab para acceder.
           </p>
 
           {!mostrarLoginDirecto && (
@@ -224,19 +225,19 @@ export default function App() {
 
       <nav className="tabs">
         <button className={tab === 'productos' ? 'active' : ''} onClick={() => setTab('productos')}>
-          Catalogo (productos)
+          🔬 Catálogo (equipos)
         </button>
         <button className={tab === 'reservas' ? 'active' : ''} onClick={() => setTab('reservas')}>
-          Reservas
+          📅 Reservas
         </button>
         {identidad?.isAdmin && (
           <button className={tab === 'mensajeria' ? 'active' : ''} onClick={() => setTab('mensajeria')}>
-            Mensajeria (demo DLQ)
+            📨 Mensajería (demo DLQ)
           </button>
         )}
         {identidad?.isAdmin && (
-          <button className={tab === 'reporteria' ? 'active' : ''} onClick={() => setTab('reporteria')}>
-            Reporteria / Auditoria
+          <button className={tab === 'reportes' ? 'active' : ''} onClick={() => setTab('reportes')}>
+            📊 Reportes / Auditoría
           </button>
         )}
       </nav>
@@ -246,7 +247,11 @@ export default function App() {
       {tab === 'productos' && <ProductosPanel isAdmin={identidad?.isAdmin ?? false} />}
       {tab === 'reservas' && <ReservasPanel isAdmin={identidad?.isAdmin ?? false} />}
       {tab === 'mensajeria' && identidad?.isAdmin && <MensajeriaPanel />}
-      {tab === 'reporteria' && identidad?.isAdmin && <ReporteriaPanel />}
+      {tab === 'reportes' && identidad?.isAdmin && <ReportesPanel />}
+
+      <footer className="pie-academico">
+        CampusLab · Red de laboratorios académicos · Desarrollo Cloud Native I (DSY1107)
+      </footer>
     </main>
   );
 }

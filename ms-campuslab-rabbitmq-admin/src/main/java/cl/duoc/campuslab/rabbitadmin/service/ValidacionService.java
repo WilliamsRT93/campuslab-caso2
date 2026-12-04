@@ -111,18 +111,17 @@ public class ValidacionService {
         TopologiaResponse topo = topologia.obtener();
         List<ColaValidada> resultado = new ArrayList<>();
         for (String clave : props.queues().keySet()) {
+            String cola = props.queues().get(clave);
             String rk = props.routingKeys().get(clave);
-            // cola de negocio del exchange direct: la routing key exacta, tambien en el DLX
-            resultado.add(validarCola(topo, props.queues().get(clave), props.exchange(), rk, rk, rk, probar));
-        }
-        if (props.topic() != null) {
-            for (String clave : props.topic().queues().keySet()) {
-                String cola = props.topic().queues().get(clave);
-                String patron = props.topic().patterns().get(clave);
-                // cola del exchange topic: binding por patron; en el DLX (direct) los muertos van con el nombre de la cola
-                resultado.add(validarCola(topo, cola, props.topic().exchange(), patron, cola,
-                        patron.replace("#", "validacion").replace("*", "validacion"), probar));
-            }
+            String patron = props.topicPatterns().get(clave);
+            // binding por el exchange direct: la routing key exacta; en el DLX (direct) los
+            // muertos siempre van con el NOMBRE de la cola (una cola recibe por dos bindings
+            // distintos -- direct y topic -- asi que no hay una unica "routing key de negocio"
+            // para reusar en la DLQ).
+            resultado.add(validarCola(topo, cola, props.exchange(), rk, cola, rk, probar));
+            // binding por el exchange topic: por patron
+            resultado.add(validarCola(topo, cola, props.topicExchange(), patron, cola,
+                    patron.replace("#", "validacion").replace("*", "validacion"), probar));
         }
         boolean ok = resultado.stream().allMatch(ColaValidada::ok);
         String conclusion = ok

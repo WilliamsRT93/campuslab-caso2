@@ -66,11 +66,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/me").authenticated()
                         // Escrituras del catalogo: solo Admin
-                        .requestMatchers(HttpMethod.POST, "/api/catalog/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/catalog/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/catalog/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/catalogo/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/catalogo/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/catalogo/**").hasRole("ADMIN")
                         // Cambio de estado de reservas: Admin u Operador
-                        .requestMatchers(HttpMethod.PUT, "/api/bookings/*/status").hasAnyRole("ADMIN", "OPERADOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/reservas/*/status").hasAnyRole("ADMIN", "OPERADOR")
                         // Resto de rutas de dominio: autenticado
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())

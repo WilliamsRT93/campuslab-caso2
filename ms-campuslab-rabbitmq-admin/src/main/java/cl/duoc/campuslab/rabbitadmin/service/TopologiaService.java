@@ -56,10 +56,6 @@ public class TopologiaService {
         Set<String> colasNegocio = new HashSet<>(props.queues().values());
         Set<String> colasDlq = new HashSet<>();
         props.queues().keySet().forEach(k -> colasDlq.add(props.dlqNameFor(k)));
-        if (props.topic() != null) {
-            colasNegocio.addAll(props.topic().queues().values());
-            props.topic().queues().values().forEach(q -> colasDlq.add(q + props.dlqSuffix()));
-        }
 
         List<ExchangeInfo> exchanges = new ArrayList<>();
         for (JsonNode e : leer("/api/exchanges/%2F")) {
@@ -68,8 +64,8 @@ public class TopologiaService {
                 String funcion = nombre.equals(props.dlx())
                         ? "Colas muertas: recibe lo que una cola rechaza o expira"
                         : esTopic(nombre)
-                        ? "Topic: enruta por patron (" + String.join(", ", props.topic().patterns().values()) + ")"
-                        : "Principal: recibe lo que publican los microservicios";
+                        ? "Topic: enruta por patron (" + String.join(", ", props.topicPatterns().values()) + ")"
+                        : "Direct: recibe lo que publican los microservicios por routing key exacta";
                 exchanges.add(new ExchangeInfo(nombre, e.path("type").asText(), e.path("durable").asBoolean(), funcion));
             }
         }
@@ -120,15 +116,11 @@ public class TopologiaService {
     }
 
     public Set<String> exchangesPermitidos() {
-        Set<String> exchanges = new HashSet<>(Set.of(props.exchange(), props.dlx()));
-        if (props.topic() != null) {
-            exchanges.add(props.topic().exchange());
-        }
-        return exchanges;
+        return new HashSet<>(Set.of(props.exchange(), props.topicExchange(), props.dlx()));
     }
 
     public boolean esTopic(String exchange) {
-        return props.topic() != null && props.topic().exchange().equals(exchange);
+        return props.topicExchange().equals(exchange);
     }
 
     /** Comparacion de patrones del exchange topic: "*" = una palabra, "#" = cero o mas palabras (separadas por punto). */

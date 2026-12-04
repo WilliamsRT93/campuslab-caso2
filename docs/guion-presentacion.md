@@ -30,19 +30,19 @@ Recursos reales usados en la demo:
 ## 3:30 – 5:30 · API Gateway valida el JWT (200/401/403)
 - **Consola AWS (API Gateway):** mostrar la ruta `ANY /{proxy+}`, el **JWT Authorizer** (Issuer del pool + Audience = client_id) y **CORS**.
 - **Postman** contra el Invoke URL:
-  - `GET /api/catalog/resources` **sin** token → **401** (lo rechaza el API Gateway).
+  - `GET /api/catalogo/productos` **sin** token → **401** (lo rechaza el API Gateway).
   - Con token válido → **200** con el JSON del catálogo.
-  - `POST /api/catalog/resources` con usuario **no Admin** → **403** (lo rechaza el BFF por rol).
+  - `POST /api/catalogo/productos` con usuario **no Admin** → **403** (lo rechaza el BFF por rol).
 - Mensaje: "El API Gateway valida firma/issuer/audience; el BFF revalida y además controla el rol."
 
 ## 5:30 – 7:30 · CRUD end-to-end y validación de esquema
 - En el frontend (rol **Admin**): crear/editar/eliminar un **producto**; crear una **reserva**.
 - Mostrar la **validación de esquema**: enviar RUT inválido → **400** con el detalle por campo (`nombre`, `rut`).
 - Mostrar el cambio de estado de la reserva (regla: no pasar a `EN_USO` sin `APROBADA`).
-- Mensaje: "Los datos viajan reales por API Gateway → BFF → microservicios `catalog`/`bookings`."
+- Mensaje: "Los datos viajan reales por API Gateway → BFF → microservicios `catalogo`/`reservas`."
 
 ## 7:30 – 9:00 · Despliegue y cierre
-- **Consola AWS (EC2):** instancia `campuslab-ec2` **running**; `docker compose` con `catalog`, `bookings`, `bff` (y `frontend`).
+- **Consola AWS (EC2):** instancia `campuslab-ec2` **running**; `docker compose` con `catalogo`, `reservas`, `bff` (y `frontend`).
 - Recordar el **alcance**: sin KPIs/analytics, sin auditoría por streaming y **sin Lambda** (integración HTTP directa).
 - Cierre: "Sistema funcional y seguro, con identidad federada a Microsoft, puerta única en API Gateway y microservicios desplegados en EC2."
 

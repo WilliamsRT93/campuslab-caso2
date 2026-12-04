@@ -4,7 +4,7 @@
 #
 # Ejecuta `mvn clean package` en cada microservicio y muestra el resultado y el
 # tamano del .jar generado. Para correr uno solo en local:
-#   cd ms-campuslab-catalog && mvn spring-boot:run
+#   cd ms-campuslab-catalogo && mvn spring-boot:run
 #
 # Uso:  ./compilar-todo.sh [--con-tests]
 # Requiere: Java 17 y Maven 3.9+ (mvn en el PATH).
@@ -13,7 +13,8 @@ set -u
 
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 TESTS="-DskipTests"; [ "${1:-}" = "--con-tests" ] && TESTS=""
-SERVICIOS=(ms-campuslab-catalog ms-campuslab-bookings ms-campuslab-bff ms-campuslab-rabbitmq-admin)
+SERVICIOS=(ms-campuslab-catalogo ms-campuslab-reservas ms-campuslab-notify ms-campuslab-reportes \
+           ms-campuslab-auditoria ms-campuslab-bff ms-campuslab-rabbitmq-admin ms-campuslab-kafka-admin)
 
 command -v mvn >/dev/null 2>&1 || { echo "❌ No se encontro 'mvn' en el PATH (instale Maven 3.9+ y Java 17)"; exit 1; }
 
